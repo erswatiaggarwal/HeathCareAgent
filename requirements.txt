@@ -1,0 +1,36 @@
+# ── Web framework ──────────────────────────────────────────────
+streamlit>=1.40.0
+
+# ── Supabase — cloud DB + file storage + auth (replaces SQLite + local files) ──
+supabase>=2.3.0
+
+# ── PDF extraction ─────────────────────────────────────────────
+# PyMuPDF is the primary extractor (fast, handles encrypted PDFs)
+# pdfplumber is the fallback used specifically for table extraction
+pymupdf>=1.24.0
+pdfplumber>=0.11.0
+
+# ── Embeddings (local, free — no API cost) ─────────────────────
+sentence-transformers>=3.0.0
+
+# ── BM25 keyword search (for hybrid RAG retrieval) ─────────────
+rank-bm25>=0.2.2
+
+# ── Apple Health XML parsing ────────────────────────────────────
+lxml>=5.0.0
+
+# ── Data processing for wearable KPI dashboard ─────────────────
+pandas>=2.0.0
+
+# ── MCP server for wearable tool exposure ──────────────────────
+mcp>=1.0.0
+
+# ── LLM client (Nebius AI Studio via OpenAI-compatible API) ────
+openai>=1.0.0
+
+# ── Env config ─────────────────────────────────────────────────
+python-dotenv>=1.0.0
+
+# ── Testing ────────────────────────────────────────────────────
+pytest>=8.0.0
+pytest-mock>=3.12.0

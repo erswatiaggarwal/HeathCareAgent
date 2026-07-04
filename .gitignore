@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.DS_Store
+chroma_db/
+uploads/
+*.pdf
+tests/fixtures/*.xml
+tests/fixtures/*.zip
