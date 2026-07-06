@@ -1,36 +1,42 @@
-# ── Web framework ──────────────────────────────────────────────
+# Runtime dependencies — installed in the production container.
+# Dev tools (pytest, jupyter, ruff) live in requirements-dev.txt.
+
+# ── Web framework ────────────────────────────────────────────────
 streamlit>=1.40.0
 
-# ── Supabase — cloud DB + file storage + auth (replaces SQLite + local files) ──
+# ── Supabase — cloud DB + file storage + auth ────────────────────
 supabase>=2.3.0
 
-# ── PDF extraction ─────────────────────────────────────────────
+# ── PDF extraction ───────────────────────────────────────────────
 # PyMuPDF is the primary extractor (fast, handles encrypted PDFs)
 # pdfplumber is the fallback used specifically for table extraction
 pymupdf>=1.24.0
 pdfplumber>=0.11.0
 
-# ── Embeddings (local, free — no API cost) ─────────────────────
+# ── Embeddings (local, free — no API cost) ───────────────────────
 sentence-transformers>=3.0.0
 
-# ── BM25 keyword search (for hybrid RAG retrieval) ─────────────
+# ── BM25 keyword search (for hybrid RAG retrieval) ───────────────
 rank-bm25>=0.2.2
 
-# ── Apple Health XML parsing ────────────────────────────────────
+# ── Apple Health XML parsing ─────────────────────────────────────
 lxml>=5.0.0
 
-# ── Data processing for wearable KPI dashboard ─────────────────
+# ── Data processing ──────────────────────────────────────────────
 pandas>=2.0.0
 
-# ── MCP server for wearable tool exposure ──────────────────────
+# ── MCP server for wearable tool exposure ────────────────────────
 mcp>=1.0.0
 
-# ── LLM client (Nebius AI Studio via OpenAI-compatible API) ────
+# ── LLM client (Nebius AI Studio via OpenAI-compatible API) ──────
 openai>=1.0.0
 
-# ── Env config ─────────────────────────────────────────────────
+# ── Env config + settings validation ────────────────────────────
 python-dotenv>=1.0.0
+pydantic-settings>=2.0.0
 
-# ── Testing ────────────────────────────────────────────────────
-pytest>=8.0.0
-pytest-mock>=3.12.0
+# ── PDF generation (health report download) ──────────────────────
+fpdf2>=2.7.0
+
+# ── Email alerts (Resend REST API, free: 3,000 emails/month) ─────
+resend>=2.0.0

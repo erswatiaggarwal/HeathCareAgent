@@ -50,16 +50,16 @@ with tab_login:
     st.subheader("Sign in to your account")
 
     with st.form("login_form"):
-        email    = st.text_input("Email address", placeholder="you@example.com")
+        username = st.text_input("Username", placeholder="janesmith")
         password = st.text_input("Password", type="password")
         submit   = st.form_submit_button("Sign In", use_container_width=True, type="primary")
 
     if submit:
-        if not email or not password:
-            st.error("Please enter both email and password.")
+        if not username or not password:
+            st.error("Please enter both username and password.")
         else:
             with st.spinner("Signing in…"):
-                session, error = sign_in_email(email, password)
+                session, error = sign_in_email(username, password)
 
             if error:
                 st.error(error)
@@ -79,26 +79,22 @@ with tab_login:
             use_container_width=True,
         )
     except Exception:
-        # Google OAuth not configured — show informational note instead of error
         st.caption("Google Sign-In requires GOOGLE_CLIENT_ID in .env")
 
 
 # ── Tab 2: Create Account ──────────────────────────────────────────────────────
 with tab_register:
     st.subheader("Create a new account")
-    st.caption(
-        "You'll receive a confirmation email. Click the link to verify your address "
-        "before signing in."
-    )
+    st.caption("No email required. Sign in instantly with your username and password.")
 
     with st.form("register_form"):
         reg_name     = st.text_input("Full name", placeholder="Jane Smith")
-        reg_email    = st.text_input("Email address", placeholder="jane@example.com")
-        reg_password = st.text_input(
-            "Password",
-            type="password",
-            help="Minimum 6 characters.",
+        reg_username = st.text_input(
+            "Username",
+            placeholder="janesmith",
+            help="Letters, numbers, underscores only. Used to sign in.",
         )
+        reg_password = st.text_input("Password", type="password", help="Minimum 6 characters.")
         reg_confirm  = st.text_input("Confirm password", type="password")
         reg_submit   = st.form_submit_button("Create Account", use_container_width=True, type="primary")
 
@@ -106,8 +102,12 @@ with tab_register:
         errors = []
         if not reg_name.strip():
             errors.append("Full name is required.")
-        if not reg_email.strip():
-            errors.append("Email address is required.")
+        if not reg_username.strip():
+            errors.append("Username is required.")
+        elif len(reg_username.strip()) < 3:
+            errors.append("Username must be at least 3 characters.")
+        elif not reg_username.strip().replace("_", "").isalnum():
+            errors.append("Username can only contain letters, numbers, and underscores.")
         if len(reg_password) < 6:
             errors.append("Password must be at least 6 characters.")
         if reg_password != reg_confirm:
@@ -118,16 +118,11 @@ with tab_register:
                 st.warning(f"• {e}")
         else:
             with st.spinner("Creating account…"):
-                session, result = sign_up_email(reg_email, reg_password, reg_name)
+                session, error = sign_up_email(reg_username.strip(), reg_password, reg_name.strip())
 
-            if result == "CONFIRM_EMAIL":
-                st.success(
-                    f"Account created! Check {reg_email} for a confirmation link, "
-                    "then sign in above."
-                )
-            elif result:
-                st.error(result)
+            if error:
+                st.error(error)
             elif session:
                 store_session(session)
-                st.success(f"Welcome, {session.full_name}!")
+                st.success(f"Welcome, {session.full_name}! Your account is ready.")
                 st.switch_page("pages/2_profile.py")

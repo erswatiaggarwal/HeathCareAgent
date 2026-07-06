@@ -43,9 +43,14 @@ def save_profile(user_id: str, data: dict) -> None:
         "height_cm":         float(data["height_cm"]),
         "weight_kg":         float(data["weight_kg"]),
         "bmi":               bmi,
-        "blood_type":        data.get("blood_type") or None,
-        "emergency_contact": data.get("emergency_contact") or None,
-        "updated_at":        datetime.now(timezone.utc).isoformat(),
+        "blood_type":               data.get("blood_type") or None,
+        "emergency_contact":        data.get("emergency_contact") or None,
+        "notification_email":       data.get("notification_email") or None,
+        "provider_name":            data.get("provider_name") or None,
+        "provider_phone":           data.get("provider_phone") or None,
+        "provider_email":           data.get("provider_email") or None,
+        "provider_scheduling_url":  data.get("provider_scheduling_url") or None,
+        "updated_at":               datetime.now(timezone.utc).isoformat(),
     }
 
     sb = get_client()
@@ -69,7 +74,7 @@ def load_profile(user_id: str) -> dict | None:
         .maybe_single()
         .execute()
     )
-    return resp.data  # None if not found
+    return resp.data if resp is not None else None
 
 
 def profile_exists(user_id: str) -> bool:

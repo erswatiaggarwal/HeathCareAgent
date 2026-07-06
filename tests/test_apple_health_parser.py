@@ -112,7 +112,7 @@ class TestDailyAggregation:
         assert len(step_rows) == 1, "Expected exactly 1 step row per day"
 
     def test_step_sum_is_correct(self):
-        """Fixture steps on 2026-06-27: 4200 + 4232 = 8432."""
+        """Fixture steps on 2026-06-27: single record of 10154."""
         xml_bytes = FIXTURE_PATH.read_bytes()
         rows = _aggregate_daily(_stream_records(xml_bytes))
         step_row = next(
@@ -120,7 +120,7 @@ class TestDailyAggregation:
             None,
         )
         assert step_row is not None
-        assert step_row["value_sum"] == pytest.approx(8432.0, abs=1.0)
+        assert step_row["value_sum"] == pytest.approx(10154.0, abs=1.0)
 
     def test_heart_rate_avg_is_mean(self):
         """Fixture HR on 2026-06-27: 68, 72, 85 → avg = 75.0."""

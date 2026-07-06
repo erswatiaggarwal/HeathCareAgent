@@ -36,6 +36,7 @@ _BM25_WEIGHT  = 0.4
 _TOP_K        = 5
 
 _embedder: SentenceTransformer | None = None
+_llm_client: OpenAI | None = None
 
 
 @dataclass
@@ -124,11 +125,13 @@ def generate_answer(query: str, results: list[SearchResult]) -> str:
     )
 
     try:
-        client = OpenAI(
-            api_key=os.getenv("NEBIUS_API_KEY"),
-            base_url=os.getenv("NEBIUS_BASE_URL", "https://api.studio.nebius.ai/v1/"),
-        )
-        response = client.chat.completions.create(
+        global _llm_client
+        if _llm_client is None:
+            _llm_client = OpenAI(
+                api_key=os.getenv("NEBIUS_API_KEY"),
+                base_url=os.getenv("NEBIUS_BASE_URL", "https://api.studio.nebius.ai/v1/"),
+            )
+        response = _llm_client.chat.completions.create(
             model=os.getenv("NEBIUS_MODEL", "meta-llama/Llama-3.3-70B-Instruct"),
             messages=[
                 {"role": "system", "content": system_prompt},

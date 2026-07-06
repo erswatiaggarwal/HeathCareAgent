@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE HealthData [
+<!ELEMENT HealthData (ExportDate,Me,(Record)*)>
+<!ATTLIST HealthData locale CDATA #REQUIRED>
+<!ELEMENT ExportDate EMPTY>
+<!ATTLIST ExportDate value CDATA #REQUIRED>
+<!ELEMENT Me EMPTY>
+<!ELEMENT Record EMPTY>
+<!ATTLIST Record type CDATA #REQUIRED value CDATA #IMPLIED unit CDATA #IMPLIED startDate CDATA #REQUIRED endDate CDATA #REQUIRED sourceName CDATA #REQUIRED>
+]>
+<HealthData locale="en_US">
+ <ExportDate value="2026-07-03 10:00:00 -0700"/>
+ <Me HKCharacteristicTypeIdentifierDateOfBirth="1990-01-15"
+     HKCharacteristicTypeIdentifierBiologicalSex="HKBiologicalSexFemale"
+     HKCharacteristicTypeIdentifierBloodType="HKBloodTypeAPositive"/>
+
+ <!-- ═══════════════════════════════════════════════════
+      STEPS  (14 days · Jun 20 – Jul 3 2026)
+      ═══════════════════════════════════════════════════ -->
+ <Record type="HKQuantityTypeIdentifierStepCount" value="8432" unit="count"
+         startDate="2026-06-20 00:00:00 -0700" endDate="2026-06-20 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="11205" unit="count"
+         startDate="2026-06-21 00:00:00 -0700" endDate="2026-06-21 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="6874" unit="count"
+         startDate="2026-06-22 00:00:00 -0700" endDate="2026-06-22 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="9341" unit="count"
+         startDate="2026-06-23 00:00:00 -0700" endDate="2026-06-23 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="12089" unit="count"
+         startDate="2026-06-24 00:00:00 -0700" endDate="2026-06-24 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="4567" unit="count"
+         startDate="2026-06-25 00:00:00 -0700" endDate="2026-06-25 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="7823" unit="count"
+         startDate="2026-06-26 00:00:00 -0700" endDate="2026-06-26 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="10154" unit="count"
+         startDate="2026-06-27 00:00:00 -0700" endDate="2026-06-27 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="9874" unit="count"
+         startDate="2026-06-28 00:00:00 -0700" endDate="2026-06-28 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="12031" unit="count"
+         startDate="2026-06-29 00:00:00 -0700" endDate="2026-06-29 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="5432" unit="count"
+         startDate="2026-06-30 00:00:00 -0700" endDate="2026-06-30 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="8761" unit="count"
+         startDate="2026-07-01 00:00:00 -0700" endDate="2026-07-01 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="11430" unit="count"
+         startDate="2026-07-02 00:00:00 -0700" endDate="2026-07-02 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" value="9102" unit="count"
+         startDate="2026-07-03 00:00:00 -0700" endDate="2026-07-03 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+
+ <!-- ═══════════════════════════════════════════════════
+      HEART RATE  (multiple readings per day)
+      ═══════════════════════════════════════════════════ -->
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="62" unit="count/min" startDate="2026-06-20 07:00:00 -0700" endDate="2026-06-20 07:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="78" unit="count/min" startDate="2026-06-20 12:00:00 -0700" endDate="2026-06-20 12:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="145" unit="count/min" startDate="2026-06-20 18:00:00 -0700" endDate="2026-06-20 18:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="66" unit="count/min" startDate="2026-06-21 07:30:00 -0700" endDate="2026-06-21 07:30:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="82" unit="count/min" startDate="2026-06-21 14:00:00 -0700" endDate="2026-06-21 14:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="152" unit="count/min" startDate="2026-06-21 17:30:00 -0700" endDate="2026-06-21 17:30:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="64" unit="count/min" startDate="2026-06-22 08:00:00 -0700" endDate="2026-06-22 08:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="71" unit="count/min" startDate="2026-06-22 13:00:00 -0700" endDate="2026-06-22 13:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="68" unit="count/min" startDate="2026-06-23 07:00:00 -0700" endDate="2026-06-23 07:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="138" unit="count/min" startDate="2026-06-23 17:00:00 -0700" endDate="2026-06-23 17:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="72" unit="count/min" startDate="2026-06-24 08:30:00 -0700" endDate="2026-06-24 08:30:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="158" unit="count/min" startDate="2026-06-24 17:00:00 -0700" endDate="2026-06-24 17:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="60" unit="count/min" startDate="2026-06-25 09:00:00 -0700" endDate="2026-06-25 09:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="74" unit="count/min" startDate="2026-06-26 08:00:00 -0700" endDate="2026-06-26 08:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="142" unit="count/min" startDate="2026-06-26 17:30:00 -0700" endDate="2026-06-26 17:30:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="68" unit="count/min" startDate="2026-06-27 08:00:00 -0700" endDate="2026-06-27 08:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="72" unit="count/min" startDate="2026-06-27 09:00:00 -0700" endDate="2026-06-27 09:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="85" unit="count/min" startDate="2026-06-27 14:00:00 -0700" endDate="2026-06-27 14:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="71" unit="count/min" startDate="2026-06-28 08:00:00 -0700" endDate="2026-06-28 08:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="148" unit="count/min" startDate="2026-06-28 17:00:00 -0700" endDate="2026-06-28 17:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="66" unit="count/min" startDate="2026-06-29 07:30:00 -0700" endDate="2026-06-29 07:30:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="155" unit="count/min" startDate="2026-06-29 17:00:00 -0700" endDate="2026-06-29 17:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="63" unit="count/min" startDate="2026-06-30 10:00:00 -0700" endDate="2026-06-30 10:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="69" unit="count/min" startDate="2026-07-01 08:00:00 -0700" endDate="2026-07-01 08:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="146" unit="count/min" startDate="2026-07-01 17:30:00 -0700" endDate="2026-07-01 17:30:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="73" unit="count/min" startDate="2026-07-02 08:00:00 -0700" endDate="2026-07-02 08:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="162" unit="count/min" startDate="2026-07-02 17:00:00 -0700" endDate="2026-07-02 17:00:10 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRate" value="67" unit="count/min" startDate="2026-07-03 08:00:00 -0700" endDate="2026-07-03 08:00:10 -0700" sourceName="Swati's Apple Watch"/>
+
+ <!-- ═══════════════════════════════════════════════════
+      SLEEP  (HKCategoryTypeIdentifierSleepAnalysis)
+      value="3" = AsleepCore. Parser requires value >= 1 to count as asleep;
+      duration is computed from startDate/endDate.
+      ═══════════════════════════════════════════════════ -->
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-20 22:15:00 -0700" endDate="2026-06-21 06:30:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-21 23:00:00 -0700" endDate="2026-06-22 07:15:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-22 22:45:00 -0700" endDate="2026-06-23 06:00:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-23 23:30:00 -0700" endDate="2026-06-24 07:00:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-24 22:00:00 -0700" endDate="2026-06-25 06:45:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-25 23:45:00 -0700" endDate="2026-06-26 08:00:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-26 22:30:00 -0700" endDate="2026-06-27 06:30:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-27 22:30:00 -0700" endDate="2026-06-28 06:30:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-28 23:15:00 -0700" endDate="2026-06-29 07:00:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-29 22:00:00 -0700" endDate="2026-06-30 05:30:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-06-30 23:00:00 -0700" endDate="2026-07-01 07:30:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-07-01 22:45:00 -0700" endDate="2026-07-02 06:45:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" value="3" unit="" startDate="2026-07-02 23:30:00 -0700" endDate="2026-07-03 07:15:00 -0700" sourceName="Swati's Apple Watch"/>
+
+ <!-- ═══════════════════════════════════════════════════
+      ACTIVE CALORIES
+      ═══════════════════════════════════════════════════ -->
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="342.5" unit="kcal" startDate="2026-06-20 00:00:00 -0700" endDate="2026-06-20 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="487.2" unit="kcal" startDate="2026-06-21 00:00:00 -0700" endDate="2026-06-21 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="281.8" unit="kcal" startDate="2026-06-22 00:00:00 -0700" endDate="2026-06-22 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="398.1" unit="kcal" startDate="2026-06-23 00:00:00 -0700" endDate="2026-06-23 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="521.4" unit="kcal" startDate="2026-06-24 00:00:00 -0700" endDate="2026-06-24 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="198.6" unit="kcal" startDate="2026-06-25 00:00:00 -0700" endDate="2026-06-25 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="365.3" unit="kcal" startDate="2026-06-26 00:00:00 -0700" endDate="2026-06-26 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="320.5" unit="kcal" startDate="2026-06-27 00:00:00 -0700" endDate="2026-06-27 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="445.7" unit="kcal" startDate="2026-06-28 00:00:00 -0700" endDate="2026-06-28 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="512.3" unit="kcal" startDate="2026-06-29 00:00:00 -0700" endDate="2026-06-29 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="224.9" unit="kcal" startDate="2026-06-30 00:00:00 -0700" endDate="2026-06-30 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="378.6" unit="kcal" startDate="2026-07-01 00:00:00 -0700" endDate="2026-07-01 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="493.1" unit="kcal" startDate="2026-07-02 00:00:00 -0700" endDate="2026-07-02 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierActiveEnergyBurned" value="356.8" unit="kcal" startDate="2026-07-03 00:00:00 -0700" endDate="2026-07-03 23:59:59 -0700" sourceName="Swati's Apple Watch"/>
+
+ <!-- ═══════════════════════════════════════════════════
+      BLOOD OXYGEN (SpO2)
+      ═══════════════════════════════════════════════════ -->
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.98" unit="%" startDate="2026-06-20 22:00:00 -0700" endDate="2026-06-20 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.97" unit="%" startDate="2026-06-21 22:00:00 -0700" endDate="2026-06-21 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.99" unit="%" startDate="2026-06-22 22:00:00 -0700" endDate="2026-06-22 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.97" unit="%" startDate="2026-06-23 22:00:00 -0700" endDate="2026-06-23 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.98" unit="%" startDate="2026-06-24 22:00:00 -0700" endDate="2026-06-24 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.96" unit="%" startDate="2026-06-25 22:00:00 -0700" endDate="2026-06-25 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.98" unit="%" startDate="2026-06-26 22:00:00 -0700" endDate="2026-06-26 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.97" unit="%" startDate="2026-06-27 22:00:00 -0700" endDate="2026-06-27 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.98" unit="%" startDate="2026-06-28 22:00:00 -0700" endDate="2026-06-28 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.99" unit="%" startDate="2026-06-29 22:00:00 -0700" endDate="2026-06-29 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.97" unit="%" startDate="2026-06-30 22:00:00 -0700" endDate="2026-06-30 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.98" unit="%" startDate="2026-07-01 22:00:00 -0700" endDate="2026-07-01 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.97" unit="%" startDate="2026-07-02 22:00:00 -0700" endDate="2026-07-02 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierOxygenSaturation" value="0.98" unit="%" startDate="2026-07-03 22:00:00 -0700" endDate="2026-07-03 22:01:00 -0700" sourceName="Swati's Apple Watch"/>
+
+ <!-- ═══════════════════════════════════════════════════
+      HRV (Heart Rate Variability SDNN)
+      ═══════════════════════════════════════════════════ -->
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="48.2" unit="ms" startDate="2026-06-20 22:00:00 -0700" endDate="2026-06-20 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="52.7" unit="ms" startDate="2026-06-21 22:00:00 -0700" endDate="2026-06-21 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="39.4" unit="ms" startDate="2026-06-22 22:00:00 -0700" endDate="2026-06-22 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="55.1" unit="ms" startDate="2026-06-23 22:00:00 -0700" endDate="2026-06-23 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="61.3" unit="ms" startDate="2026-06-24 22:00:00 -0700" endDate="2026-06-24 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="44.8" unit="ms" startDate="2026-06-25 22:00:00 -0700" endDate="2026-06-25 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="50.6" unit="ms" startDate="2026-06-26 22:00:00 -0700" endDate="2026-06-26 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="42.5" unit="ms" startDate="2026-06-27 22:00:00 -0700" endDate="2026-06-27 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="57.9" unit="ms" startDate="2026-06-28 22:00:00 -0700" endDate="2026-06-28 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="63.2" unit="ms" startDate="2026-06-29 22:00:00 -0700" endDate="2026-06-29 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="38.7" unit="ms" startDate="2026-06-30 22:00:00 -0700" endDate="2026-06-30 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="53.4" unit="ms" startDate="2026-07-01 22:00:00 -0700" endDate="2026-07-01 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="47.1" unit="ms" startDate="2026-07-02 22:00:00 -0700" endDate="2026-07-02 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+ <Record type="HKQuantityTypeIdentifierHeartRateVariabilitySDNN" value="58.6" unit="ms" startDate="2026-07-03 22:00:00 -0700" endDate="2026-07-03 22:05:00 -0700" sourceName="Swati's Apple Watch"/>
+
+</HealthData>

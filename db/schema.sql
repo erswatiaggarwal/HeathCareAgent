@@ -1,6 +1,16 @@
--- HeathCareAgent — Supabase Schema  v1.1
+-- HeathCareAgent — Supabase Schema  v1.3
 -- Run this entire file in: Supabase Dashboard → SQL Editor → Run
 -- Order: extensions → tables → indexes → triggers → RLS → functions → storage
+--
+-- CHANGELOG v1.3:
+--   ADDED: provider_name, provider_phone, provider_email, provider_scheduling_url
+--          columns to patients table (Requirement 5 — Primary Care Navigation)
+--   NOTE:  Existing v1.2 databases: run the ALTER TABLE block at the bottom of
+--          this file (search for "v1.3 migrations") to add the new columns.
+--
+-- CHANGELOG v1.2:
+--   FIXED:  RLS policies cast auth.uid()::text — user_id is TEXT, auth.uid() returns UUID
+--           PostgreSQL error 42883 (operator does not exist: text = uuid) without this cast
 --
 -- CHANGELOG v1.1 (Principal DB Architect review):
 --   FIXED:  RLS FOR ALL policies missing WITH CHECK (critical — INSERT bypass)
@@ -32,10 +42,16 @@ CREATE TABLE IF NOT EXISTS patients (
     height_cm         REAL        NOT NULL,
     weight_kg         REAL        NOT NULL,
     bmi               REAL,                     -- always calculated server-side, never user-entered
-    blood_type        TEXT,
-    emergency_contact TEXT,
-    created_at        TIMESTAMPTZ DEFAULT NOW(),
-    updated_at        TIMESTAMPTZ DEFAULT NOW(),
+    blood_type         TEXT,
+    emergency_contact  TEXT,
+    notification_email TEXT,   -- email for sending reports; separate from login email
+    -- Primary care provider (Req 5 — all optional)
+    provider_name            TEXT,
+    provider_phone           TEXT,
+    provider_email           TEXT,
+    provider_scheduling_url  TEXT,
+    created_at         TIMESTAMPTZ DEFAULT NOW(),
+    updated_at         TIMESTAMPTZ DEFAULT NOW(),
 
     -- DB-level range guards. Two-layer defence: app validates first, DB catches bypasses.
     CONSTRAINT patients_height_check   CHECK (height_cm BETWEEN 50  AND 250),
@@ -43,7 +59,11 @@ CREATE TABLE IF NOT EXISTS patients (
     CONSTRAINT patients_bmi_check      CHECK (bmi IS NULL OR (bmi BETWEEN 5 AND 100)),
     CONSTRAINT patients_gender_check   CHECK (gender IN (
         'Male', 'Female', 'Non-binary', 'Prefer not to say'
-    ))
+    )),
+    CONSTRAINT patients_email_check    CHECK (
+        notification_email IS NULL OR
+        notification_email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    )
 );
 
 -- Auto-update updated_at on every row change.
@@ -198,26 +218,27 @@ DROP POLICY IF EXISTS "documents_own_rows" ON documents;
 DROP POLICY IF EXISTS "wearable_own_rows"  ON wearable_readings;
 DROP POLICY IF EXISTS "chunks_own_rows"    ON document_chunks;
 
--- v1.1 FIX: added WITH CHECK to all policies
+-- v1.2 FIX: cast auth.uid() to TEXT — user_id is TEXT, auth.uid() returns UUID.
+-- PostgreSQL won't implicitly compare TEXT = UUID (error 42883).
 CREATE POLICY "patients_own_rows"
     ON patients FOR ALL
-    USING     (user_id = auth.uid())
-    WITH CHECK (user_id = auth.uid());
+    USING     (user_id = auth.uid()::text)
+    WITH CHECK (user_id = auth.uid()::text);
 
 CREATE POLICY "documents_own_rows"
     ON documents FOR ALL
-    USING     (user_id = auth.uid())
-    WITH CHECK (user_id = auth.uid());
+    USING     (user_id = auth.uid()::text)
+    WITH CHECK (user_id = auth.uid()::text);
 
 CREATE POLICY "wearable_own_rows"
     ON wearable_readings FOR ALL
-    USING     (user_id = auth.uid())
-    WITH CHECK (user_id = auth.uid());
+    USING     (user_id = auth.uid()::text)
+    WITH CHECK (user_id = auth.uid()::text);
 
 CREATE POLICY "chunks_own_rows"
     ON document_chunks FOR ALL
-    USING     (user_id = auth.uid())
-    WITH CHECK (user_id = auth.uid());
+    USING     (user_id = auth.uid()::text)
+    WITH CHECK (user_id = auth.uid()::text);
 
 
 -- ── 4. Vector similarity search function ──────────────────────────────────────
@@ -289,7 +310,15 @@ $$;
 --   Apply same pattern to wearable-exports bucket.
 
 
--- ── 6. After first data load ──────────────────────────────────────────────────
+-- ── 6. v1.3 migrations (run on existing v1.2 databases) ──────────────────────
+-- Safe to run on a fresh database too — ADD COLUMN IF NOT EXISTS is idempotent.
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS provider_name           TEXT;
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS provider_phone          TEXT;
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS provider_email          TEXT;
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS provider_scheduling_url TEXT;
+
+
+-- ── 7. After first data load ──────────────────────────────────────────────────
 -- IVFFlat index is built at CREATE INDEX time on existing rows.
 -- After the first batch of vectors is inserted, run:
 --   VACUUM ANALYZE document_chunks;

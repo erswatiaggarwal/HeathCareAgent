@@ -1,0 +1,52 @@
+{
+  "_comment": "Claude Desktop MCP configuration for HeathCareAgent wearable tools.",
+  "_usage": "Copy the 'mcpServers' block into your Claude Desktop config file:",
+  "_config_path_mac":     "~/Library/Application Support/Claude/claude_desktop_config.json",
+  "_config_path_windows": "%APPDATA%\\Claude\\claude_desktop_config.json",
+
+  "mcpServers": {
+    "heathcare-wearable": {
+      "command": "python",
+      "args": [
+        "/ABSOLUTE/PATH/TO/HeathCareAgent/wearable/mcp_server.py"
+      ],
+      "env": {
+        "SUPABASE_URL":              "your-supabase-url",
+        "SUPABASE_SERVICE_ROLE_KEY": "your-service-role-key"
+      }
+    }
+  },
+
+  "tools_exposed": [
+    {
+      "name": "get_steps",
+      "description": "Daily step counts + 7-day average + goal %",
+      "parameters": {"start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD"}
+    },
+    {
+      "name": "get_heart_rate",
+      "description": "Avg / min / max heart rate per day + resting HR trend",
+      "parameters": {"start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD"}
+    },
+    {
+      "name": "get_sleep",
+      "description": "Total sleep hours per night",
+      "parameters": {"start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD"}
+    },
+    {
+      "name": "get_activity",
+      "description": "Active calories per day",
+      "parameters": {"start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD"}
+    },
+    {
+      "name": "get_blood_oxygen",
+      "description": "SpO2 readings (requires Apple Watch Series 6+)",
+      "parameters": {"start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD"}
+    },
+    {
+      "name": "get_hrv",
+      "description": "HRV SDNN values + trend (higher = better recovery)",
+      "parameters": {"start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD"}
+    }
+  ]
+}

@@ -10,10 +10,14 @@ This file is the root of the multipage app. Its job is:
   4. Show the navigation sidebar with page links.
 
 Page routing is handled by Streamlit's multipage convention:
-  pages/1_login.py     → /login
-  pages/2_profile.py   → /profile
-  pages/3_documents.py → /documents
-  pages/4_wearable.py  → /wearable
+  pages/1_login.py       → /login
+  pages/2_profile.py     → /profile
+  pages/3_documents.py   → /documents
+  pages/4_wearable.py    → /wearable
+  pages/5_verification.py → /verification
+  pages/6_wellness.py    → /wellness   (Wellness Agent)
+  pages/7_analysis.py   → /analysis  (Clinician Dashboard)
+  pages/8_chat.py       → /chat       (Health Chatbot)
 """
 
 import streamlit as st
@@ -54,9 +58,13 @@ with st.sidebar:
     st.caption(f"Hello, **{_session.full_name}**")
     st.divider()
 
-    st.page_link("pages/2_profile.py",   label="👤 My Profile",        icon="👤")
-    st.page_link("pages/3_documents.py", label="📄 Health Documents",  icon="📄")
-    st.page_link("pages/4_wearable.py",  label="⌚ Wearable Data",     icon="⌚")
+    st.page_link("pages/2_profile.py",      label="👤 My Profile",        icon="👤")
+    st.page_link("pages/3_documents.py",   label="📄 Health Documents",  icon="📄")
+    st.page_link("pages/4_wearable.py",    label="⌚ Wearable Data",     icon="⌚")
+    st.page_link("pages/5_verification.py", label="✅ Verify & Proceed",  icon="✅")
+    st.page_link("pages/6_wellness.py",    label="💚 Wellness Check-In", icon="💚")
+    st.page_link("pages/7_analysis.py",    label="🧠 AI Analysis",       icon="🧠")
+    st.page_link("pages/8_chat.py",        label="💬 Health Chat",       icon="💬")
 
     st.divider()
     if st.button("Sign Out", use_container_width=True):

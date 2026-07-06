@@ -101,10 +101,9 @@ def ingest_pdf(
             report_date=report_date,
         )
 
-        # ── Step 4: Embed and save chunks ───────────────────────────────────
-        _embed_and_save(chunks)
-
-        # ── Step 5: Register document in the documents index table ──────────
+        # ── Step 4: Register document row BEFORE inserting chunks ──────────
+        # document_chunks.doc_id has a FK → documents.doc_id, so the parent
+        # row must exist before any chunk insert or the DB raises 23503.
         _register_document(
             doc_id=doc_id,
             user_id=user_id,
@@ -114,6 +113,9 @@ def ingest_pdf(
             report_date=report_date,
             chunk_count=len(chunks),
         )
+
+        # ── Step 5: Embed and save chunks (FK parent row now exists) ────────
+        _embed_and_save(chunks)
 
         return IngestResult(
             doc_id=doc_id,
@@ -162,7 +164,7 @@ def delete_document(doc_id: str, user_id: str) -> None:
         .maybe_single()
         .execute()
     )
-    if resp.data:
+    if resp is not None and resp.data:
         try:
             sb.storage.from_(_STORAGE_BUCKET).remove([resp.data["storage_path"]])
         except Exception:

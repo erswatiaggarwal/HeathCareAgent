@@ -14,7 +14,10 @@ These functions are pure — no I/O, no imports beyond stdlib — so they are
 trivially unit-testable without mocking anything.
 """
 
+import re
 from datetime import date, datetime
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 # ── Patient Profile ────────────────────────────────────────────────────────────
@@ -81,6 +84,11 @@ def validate_profile(data: dict) -> list[str]:
                 errors.append("Weight must be between 1 and 300 kg.")
         except (TypeError, ValueError):
             errors.append("Weight must be a number.")
+
+    # Notification email — optional, but must be valid format if provided
+    email = (data.get("notification_email") or "").strip()
+    if email and not _EMAIL_RE.match(email):
+        errors.append("Report email must be a valid email address (e.g. jane@example.com).")
 
     return errors
 

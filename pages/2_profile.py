@@ -35,22 +35,6 @@ st.title("👤 My Health Profile")
 st.caption("Your baseline health information. Required fields are marked with *.")
 st.divider()
 
-# ── Live BMI preview — updates as height/weight sliders change ────────────────
-# We use session_state keys to read slider values before form submission.
-def _live_bmi() -> None:
-    h = st.session_state.get("height_slider", 165.0)
-    w = st.session_state.get("weight_slider",  65.0)
-    try:
-        bmi  = calculate_bmi(h, w)
-        cat  = bmi_category(bmi)
-        col  = bmi_color(bmi)
-        st.session_state["live_bmi"]     = bmi
-        st.session_state["live_bmi_cat"] = cat
-        st.session_state["live_bmi_col"] = col
-    except ValueError:
-        pass
-
-
 # ── Profile form ──────────────────────────────────────────────────────────────
 with st.form("profile_form"):
 
@@ -109,7 +93,6 @@ with st.form("profile_form"):
             step=0.5,
             format="%.1f",
             key="height_slider",
-            on_change=_live_bmi,
         )
 
     with col4:
@@ -121,7 +104,6 @@ with st.form("profile_form"):
             step=0.5,
             format="%.1f",
             key="weight_slider",
-            on_change=_live_bmi,
         )
 
     st.divider()
@@ -152,6 +134,50 @@ with st.form("profile_form"):
             placeholder="Name — phone number",
         )
 
+    st.divider()
+
+    # Report delivery email — separate from login email
+    st.subheader("Report Notifications")
+    st.caption("Enter an email address where lab reports and health summaries should be sent. "
+               "This can be different from your login email.")
+    notification_email = st.text_input(
+        "Email for receiving reports",
+        value=(existing or {}).get("notification_email", ""),
+        placeholder="jane.smith@example.com",
+    )
+
+    st.divider()
+
+    # Primary care provider — used for direct contact from KPI cards
+    st.subheader("Primary Care Provider (optional)")
+    st.caption(
+        "Add your doctor's details to enable one-tap calling, appointment scheduling, "
+        "and sharing your health report directly from the analysis page."
+    )
+    col_p1, col_p2 = st.columns(2)
+    with col_p1:
+        provider_name = st.text_input(
+            "Doctor / clinic name",
+            value=(existing or {}).get("provider_name", ""),
+            placeholder="Dr. Sarah Johnson",
+        )
+        provider_phone = st.text_input(
+            "Phone number",
+            value=(existing or {}).get("provider_phone", ""),
+            placeholder="+1 555 123 4567",
+        )
+    with col_p2:
+        provider_email = st.text_input(
+            "Provider email",
+            value=(existing or {}).get("provider_email", ""),
+            placeholder="dr.johnson@clinic.com",
+        )
+        provider_scheduling_url = st.text_input(
+            "Scheduling / booking URL",
+            value=(existing or {}).get("provider_scheduling_url", ""),
+            placeholder="https://clinic.com/book",
+        )
+
     # Save button
     st.divider()
     save_btn = st.form_submit_button("Save Profile", use_container_width=True, type="primary")
@@ -175,13 +201,18 @@ with bmi_col1:
 # ── Form submission ────────────────────────────────────────────────────────────
 if save_btn:
     form_data = {
-        "name":              name,
-        "date_of_birth":     dob.isoformat() if dob else "",
-        "gender":            gender,
-        "height_cm":         height_cm,
-        "weight_kg":         weight_kg,
-        "blood_type":        blood_type or None,
-        "emergency_contact": emergency_contact or None,
+        "name":                     name,
+        "date_of_birth":            dob.isoformat() if dob else "",
+        "gender":                   gender,
+        "height_cm":                height_cm,
+        "weight_kg":                weight_kg,
+        "blood_type":               blood_type or None,
+        "emergency_contact":        emergency_contact or None,
+        "notification_email":       notification_email.strip() or None,
+        "provider_name":            provider_name.strip() or None,
+        "provider_phone":           provider_phone.strip() or None,
+        "provider_email":           provider_email.strip() or None,
+        "provider_scheduling_url":  provider_scheduling_url.strip() or None,
     }
 
     errors = validate_profile(form_data)
@@ -195,6 +226,7 @@ if save_btn:
             save_profile(user_id, form_data)
 
         log_action(PROFILE_UPDATE, user_id=user_id)
+        st.session_state.pop("readiness_report", None)
         st.success("Profile saved successfully.")
         st.balloons()
 

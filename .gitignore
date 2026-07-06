@@ -1,11 +1,49 @@
+# Secrets — never commit
 .env
+.env.local
+
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing
 .pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.egg-info/
+
+# Build / packaging
+dist/
+build/
+
+# Jupyter
+notebooks/.ipynb_checkpoints/
+.jupyter/
+*.ipynb_checkpoints
+
+# macOS
 .DS_Store
+
+# App-generated data (not source code)
 chroma_db/
 uploads/
-*.pdf
-tests/fixtures/*.xml
-tests/fixtures/*.zip
+
+# Logs
+*.log
+
+# Keep test fixtures tracked; only ignore user-generated test files
+tests/fixtures/sample_lab_report.pdf
+tests/fixtures/export.xml
+tests/fixtures/export.zip
+
+# Design notes and architecture docs — local only, not for version control
+docs/
+notes/
