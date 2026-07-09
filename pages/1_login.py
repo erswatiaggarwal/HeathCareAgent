@@ -22,10 +22,12 @@ from auth.auth_manager import (
     sign_up_email,
     store_session,
 )
+from config.kp_theme import inject_kp_css
 
 load_dotenv()
 
 st.set_page_config(page_title="HeathCare — Login", page_icon="🏥", layout="centered")
+inject_kp_css(st)
 
 # ── Handle Google OAuth redirect (tokens arrive in URL query params) ───────────
 if "access_token" in st.query_params:
@@ -39,9 +41,12 @@ if get_session():
     st.switch_page("pages/2_profile.py")
 
 # ── Page layout ───────────────────────────────────────────────────────────────
-st.title("🏥 HeathCareAgent")
-st.caption("Your AI-powered personal health assistant")
-st.divider()
+st.markdown("""
+<div class="kp-header">
+    <div class="kp-header-step">Patient Portal</div>
+    <div class="kp-header-title">🏥 HeathCareAgent</div>
+    <div class="kp-header-sub">Your AI-powered personal health assistant</div>
+</div>""", unsafe_allow_html=True)
 
 tab_login, tab_register = st.tabs(["Sign In", "Create Account"])
 

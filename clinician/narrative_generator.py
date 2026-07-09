@@ -22,9 +22,8 @@ import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
-from openai import OpenAI
-
 from clinician.evaluator import EvaluationResult
+from clinician.llm_factory import get_llm_client, default_model
 
 
 @dataclass
@@ -75,9 +74,9 @@ def generate_narrative(
     prompt = _build_prompt(snapshot_summary, eval_result)
 
     try:
-        client = _get_client()
+        client = get_llm_client()
         response = client.chat.completions.create(
-            model=os.getenv("NEBIUS_MODEL", "meta-llama/Llama-3.3-70B-Instruct"),
+            model=default_model(),
             messages=[
                 {"role": "system", "content": _SYSTEM_PROMPT},
                 {"role": "user",   "content": prompt},
@@ -101,13 +100,6 @@ def generate_narrative(
 
 
 # ── Private helpers ────────────────────────────────────────────────────────────
-
-def _get_client() -> OpenAI:
-    return OpenAI(
-        api_key  = os.getenv("NEBIUS_API_KEY"),
-        base_url = os.getenv("NEBIUS_BASE_URL", "https://api.studio.nebius.ai/v1/"),
-    )
-
 
 def _build_prompt(snapshot_summary: dict, eval_result: EvaluationResult) -> str:
     """Assemble the structured user prompt."""

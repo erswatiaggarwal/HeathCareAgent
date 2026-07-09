@@ -25,12 +25,12 @@ user_id = session.user_id
 
 # ── Per-metric color palette ───────────────────────────────────────────────────
 _METRIC_COLOR = {
-    "steps":        "#2563EB",
-    "heart_rate":   "#DC2626",
-    "sleep":        "#7C3AED",
-    "calories":     "#D97706",
-    "blood_oxygen": "#059669",
-    "hrv":          "#0891B2",
+    "steps":        "#006BB6",
+    "heart_rate":   "#CC0000",
+    "sleep":        "#003087",
+    "calories":     "#E8750A",
+    "blood_oxygen": "#00763D",
+    "hrv":          "#00A3AD",
 }
 _METRIC_ICON = {
     "steps":        "👟",
@@ -41,136 +41,140 @@ _METRIC_ICON = {
     "hrv":          "📡",
 }
 
-# ── Shared CSS (same design tokens as documents page) ──────────────────────────
+# ── Page CSS — Kaiser Permanente design system ────────────────────────────────
 st.markdown("""
 <style>
+.stApp,
+[data-testid="stAppViewContainer"] { background-color: #F4F7FA !important; }
+/* dark text scoped to main only */
+section[data-testid="stMain"],
+section[data-testid="stMain"] .block-container { color: #1A2129; }
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] span,
+section[data-testid="stMain"] .stMarkdown p,
+section[data-testid="stMain"] [data-testid="stCaption"] p,
+section[data-testid="stMain"] label[data-testid="stWidgetLabel"] { color: #1A2129 !important; }
+/* sidebar white text */
+section[data-testid="stSidebar"] { background-color: #003087 !important; }
+section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] button,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stSidebar"] [data-testid="stCaption"] p,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] { color: rgba(255,255,255,0.9) !important; }
+
 :root {
-  --card-bg:      rgba(255,255,255,0.05);
-  --card-border:  rgba(128,128,128,0.2);
-  --muted:        #8896B3;
-  --muted-s:      #5A6880;
+  --card-bg:      #FFFFFF;
+  --card-border:  #D1DCE5;
+  --muted:        #5C6B7A;
+  --muted-s:      #5C6B7A;
 }
 
 .eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
 }
 
-/* ── Metric cards ─────────────────────────────────────────── */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 4px;
-}
+/* ── Metric cards ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 4px; }
 .kpi-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 14px 16px;
-  min-height: 120px;
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: 8px; padding: 14px 16px; min-height: 120px;
+  box-shadow: 0 1px 4px rgba(0,48,135,0.06);
 }
 .kpi-eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
 }
 .kpi-value {
-  font-size: 28px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  margin-bottom: 2px;
+  font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums;
+  line-height: 1; margin-bottom: 2px; color: #1A2129;
 }
-.kpi-unit {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--muted);
-  margin-left: 2px;
-}
-.kpi-meta {
-  font-size: 11px;
-  color: var(--muted);
-  margin-bottom: 8px;
-  font-variant-numeric: tabular-nums;
-}
-.kpi-status {
-  font-size: 11.5px;
-  font-weight: 600;
-}
-.kpi-empty {
-  font-size: 13px;
-  color: var(--muted);
-  font-style: italic;
-  margin-top: 4px;
-}
+.kpi-unit { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+.kpi-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.kpi-status { font-size: 11.5px; font-weight: 600; }
+.kpi-empty { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 4px; }
 
-/* ── Export steps list ────────────────────────────────────── */
-.steps-list {
-  margin: 10px 0 16px 0;
-}
+/* ── Export steps list ── */
+.steps-list { margin: 10px 0 16px 0; }
 .step {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--card-border);
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid var(--card-border);
 }
 .step:last-child { border-bottom: none; }
 .step-num {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: rgba(37,99,235,0.15);
-  color: #2563EB;
-  font-size: 10px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 1px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #003087; color: #fff;
+  font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
 }
-.step-text {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.step-text strong { color: inherit; opacity: 0.9; }
+.step-text { font-size: 12.5px; line-height: 1.5; color: #1A2129; }
+.step-text strong { color: #003087; }
 
-/* ── Empty state ─────────────────────────────────────────── */
-.empty-state {
-  text-align: center;
-  padding: 40px 14px;
-  color: var(--muted);
-}
+/* ── Empty state ── */
+.empty-state { text-align: center; padding: 40px 14px; color: var(--muted); }
 .empty-icon { font-size: 32px; margin-bottom: 10px; }
-.empty-text { font-size: 14px; font-weight: 500; }
-.empty-sub  { font-size: 12px; color: var(--muted-s); margin-top: 5px; }
+.empty-text { font-size: 14px; font-weight: 500; color: #1A2129; }
+.empty-sub  { font-size: 12px; color: var(--muted); margin-top: 5px; }
 
-/* ── Wearable data note ──────────────────────────────────── */
+/* ── Data note ── */
 .data-note {
-  font-size: 11px;
-  color: var(--muted-s);
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--card-border);
-  line-height: 1.5;
+  font-size: 11px; color: var(--muted); margin-top: 14px;
+  padding-top: 12px; border-top: 1px solid var(--card-border); line-height: 1.5;
+}
+
+/* KP header band */
+.kp-header {
+    background: linear-gradient(135deg, #003087 0%, #005EB8 100%);
+    border-radius: 10px; padding: 20px 26px 18px 26px; margin-bottom: 22px; color: #fff;
+}
+.kp-header-step { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 5px; }
+.kp-header-title { font-size: 22px; font-weight: 800; color: #fff; margin: 0 0 3px 0; }
+.kp-header-sub { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+@media (prefers-color-scheme: dark) {
+  .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] .block-container { background-color: #0D1B2A !important; color: #E2E8F0; }
+  [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li, [data-testid="stMarkdownContainer"] span, .stMarkdown p, [data-testid="stCaption"] p, label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
+  :root { --card-bg: #1A2535; --card-border: #2D3748; --muted: #90CDF4; }
+  .kpi-value, .step-text, .empty-text { color: #E2E8F0; }
+  .step-text strong { color: #63B3ED; }
+}
+:root[data-theme="dark"] { --card-bg: #1A2535; --card-border: #2D3748; --muted: #90CDF4; }
+:root[data-theme="dark"] .stApp, :root[data-theme="dark"] [data-testid="stAppViewContainer"] { background-color: #0D1B2A !important; color: #E2E8F0; }
+:root[data-theme="dark"] [data-testid="stMarkdownContainer"] p, :root[data-theme="dark"] label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
+:root[data-theme="light"] { --card-bg: #FFFFFF; --card-border: #D1DCE5; --muted: #5C6B7A; }
+:root[data-theme="light"] .stApp { background-color: #F4F7FA !important; color: #1A2129; }
+:root[data-theme="light"] [data-testid="stMarkdownContainer"] p, :root[data-theme="light"] label[data-testid="stWidgetLabel"] { color: #1A2129 !important; }
+
+/* ── Buttons — always visible ── */
+.stButton > button { border-radius: 6px !important; font-weight: 600 !important; }
+button[data-testid="baseButton-secondary"], .stButton > button:not([kind="primary"]) {
+    background-color: #FFFFFF !important; color: #003087 !important; border: 1.5px solid #D1DCE5 !important;
+}
+button[data-testid="baseButton-secondary"]:hover, .stButton > button:not([kind="primary"]):hover {
+    background-color: #EBF5FB !important; border-color: #006BB6 !important; color: #003087 !important;
+}
+button[data-testid="baseButton-primary"], .stButton > button[kind="primary"] {
+    background-color: #003087 !important; color: #ffffff !important; border-color: #003087 !important;
+}
+button[data-testid="baseButton-primary"]:hover, .stButton > button[kind="primary"]:hover {
+    background-color: #002060 !important; color: #ffffff !important;
 }
 </style>
 """, unsafe_allow_html=True)
 
 
 # ── Page header ────────────────────────────────────────────────────────────────
-st.title("⌚ Wearable Data")
-st.caption("Import Apple Health data to see your 7-day wellness metrics.")
+st.markdown("""
+<div class="kp-header">
+    <div class="kp-header-step">Step 4 — Wearable</div>
+    <div class="kp-header-title">⌚ Wearable Data</div>
+    <div class="kp-header-sub">Import Apple Health data to see your 7-day wellness metrics.</div>
+</div>""", unsafe_allow_html=True)
 
 # ── Two-column layout ──────────────────────────────────────────────────────────
 col_left, col_right = st.columns([1, 1.65], gap="large")
@@ -263,7 +267,7 @@ with col_right:
     else:
         # Build the 6 metric cards
         def _status(text: str, kind: str) -> str:
-            c = {"good": "#059669", "warn": "#D97706", "bad": "#DC2626"}.get(kind, "#8896B3")
+            c = {"good": "#00763D", "warn": "#B45309", "bad": "#CC0000"}.get(kind, "#5C6B7A")
             prefix = {"good": "✓", "warn": "⚠", "bad": "✕"}.get(kind, "·")
             return f'<div class="kpi-status" style="color:{c}">{prefix} {text}</div>'
 

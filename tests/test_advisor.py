@@ -191,13 +191,13 @@ class TestRefinedAssessment:
     def _ldl_red_ev(self):
         return _ev("ldl", value=162.0, status="red")
 
-    @patch("clinician.advisor.OpenAI")
-    def test_returns_string_on_success(self, mock_openai_cls):
+    @patch("clinician.advisor.get_llm_client")
+    def test_returns_string_on_success(self, mock_get_llm):
         mock_client = MagicMock()
         mock_client.chat.completions.create.return_value = MagicMock(
             choices=[MagicMock(message=MagicMock(content="Your LDL is elevated. Please discuss with your doctor."))]
         )
-        mock_openai_cls.return_value = mock_client
+        mock_get_llm.return_value = mock_client
 
         with patch.dict("os.environ", {"NEBIUS_API_KEY": "fake-key"}):
             result = get_refined_assessment(self._ldl_red_ev(), ["Chest pain"])
@@ -205,11 +205,11 @@ class TestRefinedAssessment:
         assert isinstance(result, str)
         assert len(result) > 0
 
-    @patch("clinician.advisor.OpenAI")
-    def test_handles_llm_exception_gracefully(self, mock_openai_cls):
+    @patch("clinician.advisor.get_llm_client")
+    def test_handles_llm_exception_gracefully(self, mock_get_llm):
         mock_client = MagicMock()
         mock_client.chat.completions.create.side_effect = RuntimeError("API timeout")
-        mock_openai_cls.return_value = mock_client
+        mock_get_llm.return_value = mock_client
 
         with patch.dict("os.environ", {"NEBIUS_API_KEY": "fake-key"}):
             result = get_refined_assessment(self._ldl_red_ev(), ["Fatigue"])
@@ -224,13 +224,13 @@ class TestRefinedAssessment:
         assert isinstance(result, str)
         assert "doctor" in result.lower()
 
-    @patch("clinician.advisor.OpenAI")
-    def test_no_symptoms_still_returns_string(self, mock_openai_cls):
+    @patch("clinician.advisor.get_llm_client")
+    def test_no_symptoms_still_returns_string(self, mock_get_llm):
         mock_client = MagicMock()
         mock_client.chat.completions.create.return_value = MagicMock(
             choices=[MagicMock(message=MagicMock(content="No symptoms noted. Please discuss with your doctor."))]
         )
-        mock_openai_cls.return_value = mock_client
+        mock_get_llm.return_value = mock_client
 
         with patch.dict("os.environ", {"NEBIUS_API_KEY": "fake-key"}):
             result = get_refined_assessment(self._ldl_red_ev(), [])

@@ -29,18 +29,41 @@ st.set_page_config(page_title="Data Verification", page_icon="✅", layout="wide
 session = require_auth()
 user_id = session.user_id
 
-# ── Page CSS (same design tokens as documents/wearable pages) ──────────────────
+# ── Page CSS — Kaiser Permanente design system ────────────────────────────────
 st.markdown("""
 <style>
+/* ── KP page background ── */
+.stApp,
+[data-testid="stAppViewContainer"] { background-color: #F4F7FA !important; }
+/* dark text scoped to main only */
+section[data-testid="stMain"],
+section[data-testid="stMain"] .block-container { color: #1A2129; }
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] span,
+section[data-testid="stMain"] .stMarkdown p,
+section[data-testid="stMain"] [data-testid="stCaption"] p,
+section[data-testid="stMain"] label[data-testid="stWidgetLabel"] { color: #1A2129 !important; }
+/* sidebar white text */
+section[data-testid="stSidebar"] { background-color: #003087 !important; }
+section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] button,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stSidebar"] [data-testid="stCaption"] p,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] { color: rgba(255,255,255,0.9) !important; }
+
 :root {
-  --card-bg:      rgba(255,255,255,0.05);
-  --card-border:  rgba(128,128,128,0.2);
-  --muted:        #8896B3;
-  --muted-s:      #5A6880;
-  --green:        #059669;
-  --amber:        #D97706;
-  --red:          #DC2626;
-  --blue:         #2563EB;
+  --card-bg:      #FFFFFF;
+  --card-border:  #D1DCE5;
+  --muted:        #5C6B7A;
+  --muted-s:      #5C6B7A;
+  --green:        #00763D;
+  --amber:        #E8750A;
+  --red:          #CC0000;
+  --blue:         #006BB6;
 }
 
 .eyebrow {
@@ -50,93 +73,102 @@ st.markdown("""
 
 /* Banner */
 .readiness-banner {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  padding: 20px 24px;
-  margin-bottom: 20px;
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: 8px; padding: 20px 24px; margin-bottom: 20px;
+  box-shadow: 0 1px 4px rgba(0,48,135,0.06);
 }
-.readiness-title {
-  font-size: 17px; font-weight: 800; margin-bottom: 6px;
-}
-.readiness-score {
-  font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.6;
-}
+.readiness-title { font-size: 17px; font-weight: 800; color: #1A2129; margin-bottom: 6px; }
+.readiness-score { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.6; }
 .progress-bar-bg {
-  background: var(--card-border);
-  border-radius: 4px;
-  height: 8px;
-  overflow: hidden;
-  margin-bottom: 10px;
+  background: #E2E8F0; border-radius: 4px; height: 8px; overflow: hidden; margin-bottom: 10px;
 }
-.progress-bar-fill {
-  height: 8px;
-  border-radius: 4px;
-  transition: width 0.4s;
-}
+.progress-bar-fill { height: 8px; border-radius: 4px; transition: width 0.4s; }
 
 /* Section cards */
 .section-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 16px 20px;
-  margin-bottom: 14px;
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: 8px; padding: 16px 20px; margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(0,48,135,0.05);
 }
-.section-header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 12px;
-}
-.section-title {
-  font-size: 14px; font-weight: 700;
-}
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.section-title { font-size: 14px; font-weight: 700; color: #1A2129; }
 .section-badge {
   display: inline-flex; align-items: center;
-  padding: 2px 10px; border-radius: 20px;
+  padding: 2px 10px; border-radius: 4px;
   font-size: 11px; font-weight: 700; color: #fff;
 }
 
 /* Field grid */
-.field-grid {
-  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
-}
+.field-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .field-pill {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 10px; border-radius: 20px;
-  font-size: 12px; font-weight: 600;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid var(--card-border);
+  font-size: 12px; font-weight: 600; border: 1px solid var(--card-border);
 }
 
 /* Marker rows */
 .marker-row {
   display: flex; align-items: flex-start; gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--card-border);
-  font-size: 12.5px;
+  padding: 7px 0; border-bottom: 1px solid var(--card-border); font-size: 12.5px;
 }
 .marker-row:last-child { border-bottom: none; }
 .marker-icon { flex-shrink: 0; width: 16px; margin-top: 1px; }
-.marker-name { font-weight: 600; min-width: 160px; }
+.marker-name { font-weight: 600; min-width: 160px; color: #1A2129; }
 .marker-detail { color: var(--muted); font-size: 11.5px; flex: 1; }
-.marker-note { font-size: 11px; color: var(--muted-s); font-style: italic; margin-top: 2px; }
+.marker-note { font-size: 11px; color: var(--muted); font-style: italic; margin-top: 2px; }
 
 /* Wearable chips */
 .metric-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .metric-chip {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 11px; border-radius: 20px;
-  font-size: 12px; font-weight: 600;
-  border: 1px solid var(--card-border);
+  font-size: 12px; font-weight: 600; border: 1px solid var(--card-border);
 }
 
 /* Missing items */
 .missing-item {
   display: flex; align-items: center; gap: 8px;
-  padding: 6px 0; font-size: 13px;
-  border-bottom: 1px solid var(--card-border);
+  padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--card-border);
 }
 .missing-item:last-child { border-bottom: none; }
+
+/* KP header band */
+.kp-header {
+    background: linear-gradient(135deg, #003087 0%, #005EB8 100%);
+    border-radius: 10px; padding: 20px 26px 18px 26px; margin-bottom: 22px; color: #fff;
+}
+.kp-header-step { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 5px; }
+.kp-header-title { font-size: 22px; font-weight: 800; color: #fff; margin: 0 0 3px 0; }
+.kp-header-sub { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+@media (prefers-color-scheme: dark) {
+  .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] .block-container { background-color: #0D1B2A !important; color: #E2E8F0; }
+  [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li, [data-testid="stMarkdownContainer"] span, .stMarkdown p, [data-testid="stCaption"] p, label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
+  :root { --card-bg: #1A2535; --card-border: #2D3748; --muted: #90CDF4; }
+  .readiness-title, .section-title, .marker-name { color: #E2E8F0; }
+  .progress-bar-bg { background: #2D3748; }
+}
+:root[data-theme="dark"] { --card-bg: #1A2535; --card-border: #2D3748; --muted: #90CDF4; }
+:root[data-theme="dark"] .stApp, :root[data-theme="dark"] [data-testid="stAppViewContainer"] { background-color: #0D1B2A !important; color: #E2E8F0; }
+:root[data-theme="dark"] [data-testid="stMarkdownContainer"] p, :root[data-theme="dark"] label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
+:root[data-theme="light"] { --card-bg: #FFFFFF; --card-border: #D1DCE5; --muted: #5C6B7A; }
+:root[data-theme="light"] .stApp { background-color: #F4F7FA !important; color: #1A2129; }
+:root[data-theme="light"] [data-testid="stMarkdownContainer"] p, :root[data-theme="light"] label[data-testid="stWidgetLabel"] { color: #1A2129 !important; }
+
+/* ── Buttons — always visible ── */
+.stButton > button { border-radius: 6px !important; font-weight: 600 !important; }
+button[data-testid="baseButton-secondary"], .stButton > button:not([kind="primary"]) {
+    background-color: #FFFFFF !important; color: #003087 !important; border: 1.5px solid #D1DCE5 !important;
+}
+button[data-testid="baseButton-secondary"]:hover, .stButton > button:not([kind="primary"]):hover {
+    background-color: #EBF5FB !important; border-color: #006BB6 !important; color: #003087 !important;
+}
+button[data-testid="baseButton-primary"], .stButton > button[kind="primary"] {
+    background-color: #003087 !important; color: #ffffff !important; border-color: #003087 !important;
+}
+button[data-testid="baseButton-primary"]:hover, .stButton > button[kind="primary"]:hover {
+    background-color: #002060 !important; color: #ffffff !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -150,8 +182,12 @@ def _load_report(force: bool = False) -> DataReadinessReport:
 
 
 # ── Page header ────────────────────────────────────────────────────────────────
-st.title("✅ Data Verification")
-st.caption("Review your health data completeness before proceeding to AI analysis.")
+st.markdown("""
+<div class="kp-header">
+    <div class="kp-header-step">Step 5 — Verification</div>
+    <div class="kp-header-title">✅ Data Verification</div>
+    <div class="kp-header-sub">Review your health data completeness before proceeding to AI analysis.</div>
+</div>""", unsafe_allow_html=True)
 
 col_recheck, col_proceed = st.columns([1, 1])
 with col_recheck:
@@ -178,10 +214,10 @@ st.divider()
 # ── Overall readiness banner ───────────────────────────────────────────────────
 def _score_color(pct: int) -> str:
     if pct >= 80:
-        return "#059669"
+        return "#00763D"
     if pct >= 50:
-        return "#D97706"
-    return "#DC2626"
+        return "#E8750A"
+    return "#CC0000"
 
 # Score: profile (40%) + lab doc (40%) + wearable any (20%)
 profile_pct  = 40 if report.profile_complete  else 0
@@ -192,14 +228,14 @@ total_pct    = profile_pct + doc_pct + wear_pct
 bar_color    = _score_color(total_pct)
 
 status_lines = []
-status_lines.append(f'<span style="color:{"#059669" if report.profile_complete else "#DC2626"}">{"✓" if report.profile_complete else "✗"} Profile {"complete" if report.profile_complete else "incomplete"}</span>')
-status_lines.append(f'<span style="color:{"#059669" if report.lab_doc_present  else "#DC2626"}">{"✓" if report.lab_doc_present  else "✗"} Lab document {"uploaded" if report.lab_doc_present else "missing"}</span>')
-status_lines.append(f'<span style="color:{"#059669" if wearable_any else "#8896B3"}">{"✓" if wearable_any else "○"} Wearable {"connected" if wearable_any else "not connected (optional)"}</span>')
+status_lines.append(f'<span style="color:{"#00763D" if report.profile_complete else "#CC0000"}">{"✓" if report.profile_complete else "✗"} Profile {"complete" if report.profile_complete else "incomplete"}</span>')
+status_lines.append(f'<span style="color:{"#00763D" if report.lab_doc_present  else "#CC0000"}">{"✓" if report.lab_doc_present  else "✗"} Lab document {"uploaded" if report.lab_doc_present else "missing"}</span>')
+status_lines.append(f'<span style="color:{"#00763D" if wearable_any else "#5C6B7A"}">{"✓" if wearable_any else "○"} Wearable {"connected" if wearable_any else "not connected (optional)"}</span>')
 
 if report.can_proceed:
-    gate_msg = '<span style="color:#059669;font-weight:700">Ready to proceed — all required data present</span>'
+    gate_msg = '<span style="color:#00763D;font-weight:700">Ready to proceed — all required data present</span>'
 else:
-    gate_msg = f'<span style="color:#DC2626;font-weight:700">Blocking: {" · ".join(report.missing_required)}</span>'
+    gate_msg = f'<span style="color:#CC0000;font-weight:700">Blocking: {" · ".join(report.missing_required)}</span>'
 
 st.markdown(f"""
 <div class="readiness-banner">
@@ -218,11 +254,11 @@ st.markdown(f"""
 # ── Section 1: Profile ────────────────────────────────────────────────────────
 def _field_pill(label: str, present: bool, optional: bool = False) -> str:
     if present:
-        bg, color, icon = "rgba(5,150,105,0.12)", "#059669", "✓"
+        bg, color, icon = "rgba(0,118,61,0.1)", "#00763D", "✓"
     elif optional:
-        bg, color, icon = "rgba(136,150,179,0.1)", "#8896B3", "○"
+        bg, color, icon = "rgba(92,107,122,0.1)", "#5C6B7A", "○"
     else:
-        bg, color, icon = "rgba(220,38,38,0.1)", "#DC2626", "✗"
+        bg, color, icon = "rgba(204,0,0,0.08)", "#CC0000", "✗"
     return (
         f'<span class="field-pill" style="background:{bg};border-color:{color};color:{color}">'
         f'{icon} {label}</span>'
@@ -309,22 +345,22 @@ for m in report.lab_markers:
         if m.evidence_excerpt:
             raw = m.evidence_excerpt[:120] + ("…" if len(m.evidence_excerpt) > 120 else "")
             detail += f'<br><span style="opacity:.7;font-size:11px">"{_html.escape(raw)}"</span>'
-        icon_s  = '<span style="color:#059669;font-weight:700;font-size:13px">✓</span>'
-        name_s  = f'<span style="font-weight:600;font-size:12.5px">{_html.escape(m.name)}</span>'
+        icon_s  = '<span style="color:#00763D;font-weight:700;font-size:13px">✓</span>'
+        name_s  = f'<span style="font-weight:600;font-size:12.5px;color:#1A2129">{_html.escape(m.name)}</span>'
     else:
-        detail  = '<span style="color:#8896B3">Not found in uploaded documents</span>'
-        icon_s  = '<span style="color:#8896B3;font-size:13px">✗</span>'
-        name_s  = f'<span style="font-weight:600;font-size:12.5px;color:#8896B3">{_html.escape(m.name)}</span>'
+        detail  = '<span style="color:#5C6B7A">Not found in uploaded documents</span>'
+        icon_s  = '<span style="color:#5C6B7A;font-size:13px">✗</span>'
+        name_s  = f'<span style="font-weight:600;font-size:12.5px;color:#5C6B7A">{_html.escape(m.name)}</span>'
 
     note_s = (
-        f'<div style="font-size:11px;color:#5A6880;font-style:italic;margin-top:2px">ⓘ {_html.escape(m.note)}</div>'
+        f'<div style="font-size:11px;color:#5C6B7A;font-style:italic;margin-top:2px">ⓘ {_html.escape(m.note)}</div>'
         if m.note else ""
     )
     st.markdown(
-        f'<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,0.15);font-size:12.5px">'
+        f'<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #EDF2F7;font-size:12.5px">'
         f'<div style="flex-shrink:0;width:16px;padding-top:1px">{icon_s}</div>'
         f'<div><div>{name_s}</div>'
-        f'<div style="color:#8896B3;font-size:11.5px">{detail}{note_s}</div>'
+        f'<div style="color:#5C6B7A;font-size:11.5px">{detail}{note_s}</div>'
         f'</div></div>',
         unsafe_allow_html=True,
     )
@@ -349,14 +385,14 @@ _METRIC_LABELS = {
     "blood_glucose":    "🩸 Blood Glucose",
 }
 
-wear_badge_bg  = "#059669" if wearable_count > 0 else "#8896B3"
+wear_badge_bg  = "#00763D" if wearable_count > 0 else "#5C6B7A"
 wear_badge_txt = f"{wearable_count}/{wearable_total} metrics" if wearable_count > 0 else "Not connected"
 
 # Section header (small block)
 st.markdown(f"""
 <div class="section-card">
   <div class="section-header">
-    <span class="section-title">⌚ Wearable Data &nbsp;<span style="font-size:11px;font-weight:400;color:#8896B3">(optional)</span></span>
+    <span class="section-title">⌚ Wearable Data &nbsp;<span style="font-size:11px;font-weight:400;color:#5C6B7A">(optional)</span></span>
     <span class="section-badge" style="background:{wear_badge_bg}">{wear_badge_txt}</span>
   </div>
 </div>
@@ -367,8 +403,8 @@ chip_cols = st.columns(4)
 for i, metric_key in enumerate(_WEARABLE_METRICS):
     present = report.wearable_metrics.get(metric_key, False)
     label   = _METRIC_LABELS.get(metric_key, metric_key)
-    bg      = "rgba(5,150,105,0.12)"  if present else "rgba(136,150,179,0.08)"
-    color   = "#059669"               if present else "#8896B3"
+    bg      = "rgba(0,118,61,0.1)"  if present else "rgba(92,107,122,0.08)"
+    color   = "#00763D"             if present else "#5C6B7A"
     with chip_cols[i % 4]:
         st.markdown(
             f'<span style="display:inline-block;padding:4px 10px;border-radius:20px;'
@@ -378,7 +414,7 @@ for i, metric_key in enumerate(_WEARABLE_METRICS):
         )
 
 st.markdown(
-    '<div style="margin-top:8px;font-size:11.5px;color:#5A6880">'
+    '<div style="margin-top:8px;font-size:11.5px;color:#5C6B7A">'
     'Wearable data enriches AI analysis but is not required to proceed. '
     'Blood pressure is not available from Apple Watch — upload clinical documents for BP values.'
     '</div>',

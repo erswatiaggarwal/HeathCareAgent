@@ -64,53 +64,102 @@ if not report.can_proceed:
         st.switch_page("pages/5_verification.py")
     st.stop()
 
-# ── Page CSS ──────────────────────────────────────────────────────────────────
+# ── Page CSS — Kaiser Permanente design system ────────────────────────────────
 st.markdown("""
 <style>
+/* ── KP page background ── */
+.stApp,
+[data-testid="stAppViewContainer"] { background-color: #F4F7FA !important; }
+/* dark text scoped to main only */
+section[data-testid="stMain"],
+section[data-testid="stMain"] .block-container { color: #1A2129; }
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] span,
+section[data-testid="stMain"] .stMarkdown p,
+section[data-testid="stMain"] [data-testid="stCaption"] p,
+section[data-testid="stMain"] label[data-testid="stWidgetLabel"] { color: #1A2129 !important; }
+/* sidebar white text */
+section[data-testid="stSidebar"] { background-color: #003087 !important; }
+section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] button,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stSidebar"] [data-testid="stCaption"] p,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] { color: rgba(255,255,255,0.9) !important; }
+
 :root {
-  --green:  #059669; --green-bg:  rgba(5,150,105,0.08);
-  --amber:  #D97706; --amber-bg:  rgba(217,119,6,0.08);
-  --red:    #DC2626; --red-bg:    rgba(220,38,38,0.08);
-  --muted:  #8896B3; --muted-bg:  rgba(107,114,128,0.08);
-  --card-border: rgba(128,128,128,0.18);
-  --card-bg: rgba(255,255,255,0.04);
+  --green:  #00763D; --green-bg:  #F0FAF4;
+  --amber:  #B45309; --amber-bg:  #FFFBEB;
+  --red:    #CC0000; --red-bg:    #FFF5F5;
+  --muted:  #5C6B7A; --muted-bg:  #F7FAFC;
+  --card-border: #D1DCE5;
+  --card-bg: #FFFFFF;
 }
 .eyebrow {
   font-size:10px; font-weight:700; letter-spacing:1.5px;
   text-transform:uppercase; color:var(--muted); margin-bottom:8px;
 }
 .data-banner {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 14px 18px;
-  margin-bottom: 20px;
-  font-size: 13px;
-  color: var(--muted);
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;
+  font-size: 13px; color: var(--muted);
+  box-shadow: 0 1px 3px rgba(0,48,135,0.05);
 }
 .risk-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 18px 20px;
-  margin-bottom: 12px;
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: 8px; padding: 18px 20px; margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,48,135,0.06);
 }
 .narrative-box {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 20px 22px;
-  margin-top: 8px;
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: 8px; padding: 20px 22px; margin-top: 8px;
+  box-shadow: 0 1px 4px rgba(0,48,135,0.06);
 }
 .disclaimer {
   font-size: 12px; color: var(--muted);
-  border: 1px solid rgba(220,38,38,0.25);
-  border-radius: 8px; padding: 12px 16px;
-  margin-top: 24px;
+  background: #FFF5F5; border: 1px solid #FFCDD2;
+  border-radius: 8px; padding: 12px 16px; margin-top: 24px;
 }
 .advice-header {
   font-size: 11px; font-weight: 700; letter-spacing: 1px;
   text-transform: uppercase; color: var(--muted); margin: 12px 0 4px 0;
+}
+.kp-header {
+    background: linear-gradient(135deg, #003087 0%, #005EB8 100%);
+    border-radius: 10px; padding: 20px 26px 18px 26px; margin-bottom: 22px; color: #fff;
+}
+.kp-header-step { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 5px; }
+.kp-header-title { font-size: 22px; font-weight: 800; color: #fff; margin: 0 0 3px 0; }
+.kp-header-sub { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+@media (prefers-color-scheme: dark) {
+  .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] .block-container { background-color: #0D1B2A !important; color: #E2E8F0; }
+  [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li, [data-testid="stMarkdownContainer"] span, .stMarkdown p, [data-testid="stCaption"] p, label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
+  :root { --card-bg: #1A2535; --card-border: #2D3748; --muted: #90CDF4; --green-bg: #0D2B1A; --amber-bg: #2B1F0A; --red-bg: #2B0D0D; --muted-bg: #1A2535; }
+}
+:root[data-theme="dark"] { --card-bg: #1A2535; --card-border: #2D3748; --muted: #90CDF4; }
+:root[data-theme="dark"] .stApp, :root[data-theme="dark"] [data-testid="stAppViewContainer"] { background-color: #0D1B2A !important; color: #E2E8F0; }
+:root[data-theme="dark"] [data-testid="stMarkdownContainer"] p, :root[data-theme="dark"] label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
+:root[data-theme="light"] { --card-bg: #FFFFFF; --card-border: #D1DCE5; --muted: #5C6B7A; }
+:root[data-theme="light"] .stApp { background-color: #F4F7FA !important; color: #1A2129; }
+:root[data-theme="light"] [data-testid="stMarkdownContainer"] p, :root[data-theme="light"] label[data-testid="stWidgetLabel"] { color: #1A2129 !important; }
+
+/* ── Buttons — always visible ── */
+.stButton > button { border-radius: 6px !important; font-weight: 600 !important; font-size: 13.5px !important; }
+button[data-testid="baseButton-secondary"], .stButton > button:not([kind="primary"]) {
+    background-color: #FFFFFF !important; color: #003087 !important; border: 1.5px solid #D1DCE5 !important;
+}
+button[data-testid="baseButton-secondary"]:hover, .stButton > button:not([kind="primary"]):hover {
+    background-color: #EBF5FB !important; border-color: #006BB6 !important; color: #003087 !important;
+}
+button[data-testid="baseButton-primary"], .stButton > button[kind="primary"] {
+    background-color: #003087 !important; color: #ffffff !important; border-color: #003087 !important;
+}
+button[data-testid="baseButton-primary"]:hover, .stButton > button[kind="primary"]:hover {
+    background-color: #002060 !important; color: #ffffff !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -154,8 +203,12 @@ if snapshot is None or eval_result is None or health_report is None:
 # ── Header ────────────────────────────────────────────────────────────────────
 hdr_col, btn_col = st.columns([5, 1])
 with hdr_col:
-    st.markdown('<div class="eyebrow">Clinician Analysis · Powered by Nebius AI Studio</div>', unsafe_allow_html=True)
-    st.title("🧠 AI Health Analysis")
+    st.markdown("""
+<div class="kp-header">
+    <div class="kp-header-step">Step 7 — Analysis · Powered by Nebius AI Studio</div>
+    <div class="kp-header-title">🧠 AI Health Analysis</div>
+    <div class="kp-header-sub">Your personalised clinical metrics review and action plan.</div>
+</div>""", unsafe_allow_html=True)
 with btn_col:
     st.write("")
     if st.button("↻ Re-run", use_container_width=True):

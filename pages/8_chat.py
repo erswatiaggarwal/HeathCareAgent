@@ -24,8 +24,10 @@ import streamlit as st
 
 from auth.session_guard import require_auth
 from rag.health_chatbot import answer_health_question, is_emergency, _EMERGENCY_RESPONSE
+from config.kp_theme import inject_kp_css
 
 st.set_page_config(page_title="Health Chat", page_icon="💬", layout="centered")
+inject_kp_css(st)
 
 session = require_auth()
 user_id = session.user_id
@@ -45,13 +47,12 @@ if snapshot is None or eval_result is None:
     st.stop()
 
 # ── Page header ───────────────────────────────────────────────────────────────
-st.title("💬 Health Chat")
-st.caption(
-    "Ask questions about your health data. "
-    "Answers are grounded in your uploaded documents and health metrics. "
-    "**Not a substitute for medical advice.**"
-)
-st.divider()
+st.markdown("""
+<div class="kp-header">
+    <div class="kp-header-step">Step 8 — Health Chat</div>
+    <div class="kp-header-title">💬 Health Chat</div>
+    <div class="kp-header-sub">Ask questions about your health data. Answers are grounded in your uploaded documents. Not a substitute for medical advice.</div>
+</div>""", unsafe_allow_html=True)
 
 # ── Session state: chat history ───────────────────────────────────────────────
 if "chat_messages" not in st.session_state:

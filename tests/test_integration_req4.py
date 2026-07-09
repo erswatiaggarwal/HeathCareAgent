@@ -251,8 +251,8 @@ class TestReq4RefinedAssessment:
     def _ldl_ev(self) -> MetricEvaluation:
         return _ev("ldl", value=162.0, status="red")
 
-    @patch("clinician.advisor.OpenAI")
-    def test_returns_string_from_mocked_llm(self, mock_openai_cls):
+    @patch("clinician.advisor.get_llm_client")
+    def test_returns_string_from_mocked_llm(self, mock_get_llm):
         mock_client = MagicMock()
         mock_client.chat.completions.create.return_value = MagicMock(
             choices=[MagicMock(message=MagicMock(
@@ -260,7 +260,7 @@ class TestReq4RefinedAssessment:
                         "Please discuss this with your doctor."
             ))]
         )
-        mock_openai_cls.return_value = mock_client
+        mock_get_llm.return_value = mock_client
 
         with patch.dict("os.environ", {"NEBIUS_API_KEY": "fake-key"}):
             result = get_refined_assessment(self._ldl_ev(), ["Chest pain"])
@@ -268,26 +268,26 @@ class TestReq4RefinedAssessment:
         assert isinstance(result, str)
         assert len(result) > 0
 
-    @patch("clinician.advisor.OpenAI")
-    def test_mocked_llm_result_contains_doctor(self, mock_openai_cls):
+    @patch("clinician.advisor.get_llm_client")
+    def test_mocked_llm_result_contains_doctor(self, mock_get_llm):
         mock_client = MagicMock()
         mock_client.chat.completions.create.return_value = MagicMock(
             choices=[MagicMock(message=MagicMock(
                 content="Your LDL warrants attention. Please discuss this with your doctor."
             ))]
         )
-        mock_openai_cls.return_value = mock_client
+        mock_get_llm.return_value = mock_client
 
         with patch.dict("os.environ", {"NEBIUS_API_KEY": "fake-key"}):
             result = get_refined_assessment(self._ldl_ev(), ["Fatigue"])
 
         assert "doctor" in result.lower()
 
-    @patch("clinician.advisor.OpenAI")
-    def test_llm_exception_returns_fallback_string(self, mock_openai_cls):
+    @patch("clinician.advisor.get_llm_client")
+    def test_llm_exception_returns_fallback_string(self, mock_get_llm):
         mock_client = MagicMock()
         mock_client.chat.completions.create.side_effect = RuntimeError("API timeout")
-        mock_openai_cls.return_value = mock_client
+        mock_get_llm.return_value = mock_client
 
         with patch.dict("os.environ", {"NEBIUS_API_KEY": "fake-key"}):
             result = get_refined_assessment(self._ldl_ev(), ["Fatigue"])
@@ -302,15 +302,15 @@ class TestReq4RefinedAssessment:
         assert isinstance(result, str)
         assert "doctor" in result.lower()
 
-    @patch("clinician.advisor.OpenAI")
-    def test_empty_symptom_list_still_returns_string(self, mock_openai_cls):
+    @patch("clinician.advisor.get_llm_client")
+    def test_empty_symptom_list_still_returns_string(self, mock_get_llm):
         mock_client = MagicMock()
         mock_client.chat.completions.create.return_value = MagicMock(
             choices=[MagicMock(message=MagicMock(
                 content="No symptoms noted. Please discuss this with your doctor."
             ))]
         )
-        mock_openai_cls.return_value = mock_client
+        mock_get_llm.return_value = mock_client
 
         with patch.dict("os.environ", {"NEBIUS_API_KEY": "fake-key"}):
             result = get_refined_assessment(self._ldl_ev(), [])
@@ -635,8 +635,8 @@ class TestReq4EndToEnd:
     # ── Refined assessment + full pipeline ────────────────────────────────────
 
     @patch("notifications.alert_manager.send_health_alert", return_value=True)
-    @patch("clinician.advisor.OpenAI")
-    def test_refined_assessment_and_alert_in_sequence(self, mock_openai_cls, mock_send):
+    @patch("clinician.advisor.get_llm_client")
+    def test_refined_assessment_and_alert_in_sequence(self, mock_get_llm, mock_send):
         """
         Simulates the Page 7 flow:
           1. User expands a red card → get_static_advice() called (instant)
@@ -650,7 +650,7 @@ class TestReq4EndToEnd:
                         "Please discuss this with your doctor."
             ))]
         )
-        mock_openai_cls.return_value = mock_client
+        mock_get_llm.return_value = mock_client
 
         snapshot, eval_res, report = self._build_pipeline_inputs()
         ldl_ev = next(m for m in eval_res.metrics if m.marker_key == "ldl")

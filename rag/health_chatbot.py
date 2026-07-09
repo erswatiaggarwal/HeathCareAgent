@@ -23,10 +23,9 @@ Design decisions:
 from __future__ import annotations
 import os
 
-from openai import OpenAI
-
 # search() is the full hybrid retrieval pipeline (embedding → pgvector → BM25 → RRF)
 from rag.retrieval_engine import search, SearchResult
+from clinician.llm_factory import get_llm_client, default_model
 
 
 # ── Emergency detection ───────────────────────────────────────────────────────
@@ -120,22 +119,10 @@ def build_patient_context(snapshot, eval_result, health_report) -> str:
     return "\n\n".join(parts)
 
 
-# ── LLM client (module-level singleton, same pattern as retrieval_engine.py) ──
-
-_llm_client: OpenAI | None = None
-
-
-def _get_llm_client() -> OpenAI | None:
-    global _llm_client
-    if _llm_client is None:
-        api_key = os.getenv("NEBIUS_API_KEY", "")
-        if not api_key:
-            return None
-        _llm_client = OpenAI(
-            api_key=api_key,
-            base_url=os.getenv("NEBIUS_BASE_URL", "https://api.studio.nebius.ai/v1/"),
-        )
-    return _llm_client
+def _get_llm_client():
+    if not os.getenv("NEBIUS_API_KEY", ""):
+        return None
+    return get_llm_client()
 
 
 # ── Main chatbot entrypoint ───────────────────────────────────────────────────
@@ -213,7 +200,7 @@ def answer_health_question(
 
     try:
         response = client.chat.completions.create(
-            model=os.getenv("NEBIUS_MODEL", "meta-llama/Llama-3.3-70B-Instruct"),
+            model=default_model(),
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user",   "content": user_prompt},

@@ -367,14 +367,18 @@ name_e   = _html.escape(ev.marker_name)
 label_e  = _html.escape(ev.status_label)
 guide_e  = _html.escape(ev.guideline or "")
 
-st.markdown(f"""
-<div class="kp-hero">
-    <div class="kp-hero-badge">{pal["dot"]} {label_e}</div>
-    <div class="kp-hero-value">{val_str}</div>
-    <div class="kp-hero-name">{name_e}</div>
-    {"" if not guide_e else f'<div class="kp-hero-guideline">Guideline: {guide_e}</div>'}
-</div>
-""", unsafe_allow_html=True)
+guideline_html = (
+    f'<div class="kp-hero-guideline">Guideline: {guide_e}</div>'
+    if guide_e else ""
+)
+st.markdown(
+    f'<div class="kp-hero">'
+    f'<div class="kp-hero-badge">{pal["dot"]} {label_e}</div>'
+    f'<div class="kp-hero-value">{val_str}</div>'
+    f'<div class="kp-hero-name">{name_e}</div>'
+    f'{guideline_html}</div>',
+    unsafe_allow_html=True,
+)
 
 # ── Generate / load cached report ────────────────────────────────────────────
 cache_key = f"wellness_rpt_{ev.marker_key}_{ev.status}"
@@ -396,41 +400,43 @@ if cache_key not in st.session_state:
 rpt = st.session_state[cache_key]
 
 # ── Section: Understanding your result ───────────────────────────────────────
+# NOTE: sub_blocks must NOT start with \n — a whitespace-only line inside an HTML
+# f-string ends CommonMark's HTML block mode, causing the remaining divs to render
+# as literal text. Build each chunk as a single-line string concatenation.
 if rpt.what_is_this or rpt.why_this_level or rpt.health_impact:
     impact_icon = "⚠️" if ev.status == "red" else ("💡" if ev.status == "yellow" else "✅")
+    _lbl = 'font-size:11px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;color:#5C6B7A;margin-bottom:5px'
 
     sub_blocks = ""
     if rpt.what_is_this:
-        sub_blocks += f"""
-        <div style="margin-bottom:14px">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;
-                        color:#5C6B7A;margin-bottom:5px">What is {name_e}?</div>
-            <p class="kp-body">{_html.escape(rpt.what_is_this)}</p>
-        </div>"""
+        sub_blocks += (
+            f'<div style="margin-bottom:14px">'
+            f'<div style="{_lbl}">What is {name_e}?</div>'
+            f'<p class="kp-body">{_html.escape(rpt.what_is_this)}</p>'
+            f'</div>'
+        )
     if rpt.why_this_level:
-        sub_blocks += f"""
-        <div style="margin-bottom:14px">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;
-                        color:#5C6B7A;margin-bottom:5px">Why is your level {label_e}?</div>
-            <p class="kp-body">{_html.escape(rpt.why_this_level)}</p>
-        </div>"""
+        sub_blocks += (
+            f'<div style="margin-bottom:14px">'
+            f'<div style="{_lbl}">Why is your level {label_e}?</div>'
+            f'<p class="kp-body">{_html.escape(rpt.why_this_level)}</p>'
+            f'</div>'
+        )
     if rpt.health_impact:
-        sub_blocks += f"""
-        <div>
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;
-                        color:#5C6B7A;margin-bottom:5px">{impact_icon} Health impact</div>
-            <p class="kp-body">{_html.escape(rpt.health_impact)}</p>
-        </div>"""
+        sub_blocks += (
+            f'<div>'
+            f'<div style="{_lbl}">{impact_icon} Health impact</div>'
+            f'<p class="kp-body">{_html.escape(rpt.health_impact)}</p>'
+            f'</div>'
+        )
 
-    st.markdown(f"""
-<div class="kp-card">
-    <div class="kp-card-header">
-        <span class="kp-card-icon">📋</span>
-        <span class="kp-card-title">Understanding Your Result</span>
-    </div>
-    {sub_blocks}
-</div>
-""", unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="kp-card"><div class="kp-card-header">'
+        f'<span class="kp-card-icon">📋</span>'
+        f'<span class="kp-card-title">Understanding Your Result</span>'
+        f'</div>{sub_blocks}</div>',
+        unsafe_allow_html=True,
+    )
 
 # ── Section: Action plan ──────────────────────────────────────────────────────
 if rpt.action_plan:
@@ -441,17 +447,17 @@ if rpt.action_plan:
         f'</div>'
         for i, step in enumerate(rpt.action_plan)
     )
-    st.markdown(f"""
-<div class="kp-card">
-    <div class="kp-card-header">
-        <span class="kp-card-icon">✅</span>
-        <span class="kp-card-title">Your Action Plan</span>
-    </div>
-    {steps_html}
-</div>
-""", unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="kp-card"><div class="kp-card-header">'
+        f'<span class="kp-card-icon">✅</span>'
+        f'<span class="kp-card-title">Your Action Plan</span>'
+        f'</div>{steps_html}</div>',
+        unsafe_allow_html=True,
+    )
 
 # ── Section: Exercise prescription ───────────────────────────────────────────
+# NOTE: Same blank-line rule as above — build compact single-line strings so
+# no whitespace-only line ever appears inside the outer HTML block.
 exercises: list[ExerciseRx] = rpt.exercise_suggestions
 if exercises:
     rx_cards_html = ""
@@ -460,24 +466,16 @@ if exercises:
             f'<div class="kp-rx-tip">💡 {_html.escape(rx.tip)}</div>'
             if rx.tip else ""
         )
-        rx_cards_html += f"""
-<div class="kp-rx-card">
-    <div class="kp-rx-title">
-        <span>{rx.icon}</span>
-        <span>{_html.escape(rx.title)}</span>
-    </div>
-    <div class="kp-rx-grid">
-        <div class="kp-rx-label">Activity</div>
-        <div class="kp-rx-value">{_html.escape(rx.activity)}</div>
-        <div class="kp-rx-label">Frequency</div>
-        <div class="kp-rx-value">{_html.escape(rx.frequency)}</div>
-        <div class="kp-rx-label">Duration</div>
-        <div class="kp-rx-value">{_html.escape(rx.duration)}</div>
-        <div class="kp-rx-label">Intensity</div>
-        <div class="kp-rx-value">{_html.escape(rx.intensity)}</div>
-    </div>
-    {tip_block}
-</div>"""
+        rx_cards_html += (
+            f'<div class="kp-rx-card">'
+            f'<div class="kp-rx-title"><span>{rx.icon}</span><span>{_html.escape(rx.title)}</span></div>'
+            f'<div class="kp-rx-grid">'
+            f'<div class="kp-rx-label">Activity</div><div class="kp-rx-value">{_html.escape(rx.activity)}</div>'
+            f'<div class="kp-rx-label">Frequency</div><div class="kp-rx-value">{_html.escape(rx.frequency)}</div>'
+            f'<div class="kp-rx-label">Duration</div><div class="kp-rx-value">{_html.escape(rx.duration)}</div>'
+            f'<div class="kp-rx-label">Intensity</div><div class="kp-rx-value">{_html.escape(rx.intensity)}</div>'
+            f'</div>{tip_block}</div>'
+        )
 
     consult_note = (
         '<div class="kp-exercise-note">⚕️ '
@@ -487,36 +485,37 @@ if exercises:
         '</div>'
     ) if ev.status == "red" else ""
 
-    st.markdown(f"""
-<div class="kp-exercise-card">
-    <div class="kp-exercise-header">
-        <span class="kp-exercise-header-icon">🏃</span>
-        <div>
-            <div class="kp-exercise-header-title">Exercise Prescription</div>
-            <div class="kp-exercise-header-sub">
-                Personalised for your {name_e} result · Based on AHA &amp; Kaiser Permanente guidelines
-            </div>
-        </div>
-    </div>
-    <div class="kp-exercise-body">
-        {rx_cards_html}
-        {consult_note}
-    </div>
-</div>
-""", unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="kp-exercise-card">'
+        f'<div class="kp-exercise-header">'
+        f'<span class="kp-exercise-header-icon">🏃</span>'
+        f'<div><div class="kp-exercise-header-title">Exercise Prescription</div>'
+        f'<div class="kp-exercise-header-sub">Personalised for your {name_e} result'
+        f' · Based on AHA &amp; Kaiser Permanente guidelines</div>'
+        f'</div></div>'
+        f'<div class="kp-exercise-body">{rx_cards_html}{consult_note}</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
 # ── Section: Schedule doctor call (RED only) ──────────────────────────────────
 if ev.status == "red":
     provider = get_provider_info(snapshot.profile if snapshot else {})
 
-    st.markdown("""
+    provider_name_display = (
+        f'<div style="font-size:13px;font-weight:600;color:#CC0000;margin-top:6px">'
+        f'Your provider: {_html.escape(provider["name"])}</div>'
+        if provider and provider.get("name") else ""
+    )
+    st.markdown(f"""
 <div class="kp-doctor-card">
     <div class="kp-doctor-title">🩺 Schedule a Call with Your Doctor</div>
     <div class="kp-doctor-sub">
         This result warrants a conversation with your primary care provider.
         Early review can prevent this condition from worsening.
     </div>
-""", unsafe_allow_html=True)
+    {provider_name_display}
+</div>""", unsafe_allow_html=True)
 
     if provider:
         btn_cols = st.columns([1, 1, 1])
@@ -530,9 +529,6 @@ if ev.status == "red":
                 st.link_button("📞 Call Now",
                                url=f"tel:{provider['phone']}",
                                use_container_width=True)
-        if provider.get("name"):
-            with btn_cols[2]:
-                st.caption(f"Your provider: **{_html.escape(provider['name'])}**")
     else:
         st.info(
             "**No provider on file.** Add your primary care provider's contact details "
@@ -541,8 +537,6 @@ if ev.status == "red":
         )
         if st.button("→ Add Provider in Profile", key="goto_profile_btn"):
             st.switch_page("pages/2_profile.py")
-
-    st.markdown("</div>", unsafe_allow_html=True)
 
 # ── Chat shortcut ─────────────────────────────────────────────────────────────
 st.markdown("<div style='height:4px'></div>", unsafe_allow_html=True)

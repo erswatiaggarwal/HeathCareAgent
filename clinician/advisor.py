@@ -20,8 +20,8 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-from openai import OpenAI
 from clinician.evaluator import MetricEvaluation
+from clinician.llm_factory import get_llm_client, default_model
 
 
 @dataclass
@@ -805,11 +805,7 @@ def get_refined_assessment(ev: MetricEvaluation, checked_symptoms: list[str]) ->
     Single Nebius LLM call for a RED metric after the user confirms symptoms.
     Returns 2–3 plain-language sentences. Never raises — returns a safe fallback.
     """
-    api_key  = os.getenv("NEBIUS_API_KEY", "")
-    base_url = os.getenv("NEBIUS_BASE_URL", "https://api.studio.nebius.ai/v1/")
-    model    = os.getenv("NEBIUS_MODEL", "meta-llama/Llama-3.3-70B-Instruct")
-
-    if not api_key:
+    if not os.getenv("NEBIUS_API_KEY", ""):
         return _fallback_assessment(ev, checked_symptoms)
 
     symptom_text = (
@@ -828,9 +824,9 @@ def get_refined_assessment(ev: MetricEvaluation, checked_symptoms: list[str]) ->
     )
 
     try:
-        client = OpenAI(api_key=api_key, base_url=base_url)
+        client = get_llm_client()
         response = client.chat.completions.create(
-            model=model,
+            model=default_model(),
             temperature=0.15,
             max_tokens=300,
             messages=[

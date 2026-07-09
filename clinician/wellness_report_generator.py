@@ -18,9 +18,8 @@ import json
 import os
 from dataclasses import dataclass, field
 
-from openai import OpenAI
-
 from clinician.evaluator import MetricEvaluation
+from clinician.llm_factory import get_llm_client, default_model
 
 
 @dataclass
@@ -586,13 +585,6 @@ Return only valid JSON. No markdown fences. No commentary outside the JSON.
 """
 
 
-def _get_client() -> OpenAI:
-    return OpenAI(
-        api_key=os.getenv("NEBIUS_API_KEY", ""),
-        base_url="https://api.studio.nebius.ai/v1/",
-    )
-
-
 def _parse(raw: str) -> WellnessReport:
     text = raw.strip()
     if text.startswith("```"):
@@ -619,9 +611,9 @@ def generate_wellness_report(
     """
     exercises = get_exercise_suggestions(ev.marker_key, ev.status)
     try:
-        client = _get_client()
+        client = get_llm_client()
         resp   = client.chat.completions.create(
-            model="meta-llama/Meta-Llama-3.1-70B-Instruct",
+            model=default_model(),
             messages=[{"role": "user", "content": _build_prompt(ev, patient_context)}],
             temperature=0.3,
             max_tokens=900,

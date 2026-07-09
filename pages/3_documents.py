@@ -21,11 +21,11 @@ user_id = session.user_id
 
 # ── Document type display config ───────────────────────────────────────────────
 _TYPE_COLOR = {
-    "lab_result":   "#059669",
-    "prescription": "#2563EB",
-    "imaging":      "#D97706",
-    "summary":      "#7C3AED",
-    "other":        "#64748B",
+    "lab_result":   "#00763D",
+    "prescription": "#006BB6",
+    "imaging":      "#E8750A",
+    "summary":      "#003087",
+    "other":        "#5C6B7A",
 }
 _TYPE_ICON = {
     "lab_result":   "🧪",
@@ -42,145 +42,147 @@ _TYPE_LABEL = {
     "other":        "Other",
 }
 
-# ── Page CSS ───────────────────────────────────────────────────────────────────
-# Note: Streamlit's dark/light mode is NOT driven by prefers-color-scheme —
-# it uses its own theme system. We use rgba values that work on both Streamlit
-# dark (dark bg) and light themes without needing media queries.
+# ── Page CSS — Kaiser Permanente design system ────────────────────────────────
 st.markdown("""
 <style>
+/* ── KP page background & base text ── */
+.stApp,
+[data-testid="stAppViewContainer"] { background-color: #F4F7FA !important; }
+/* dark text scoped to main only */
+section[data-testid="stMain"],
+section[data-testid="stMain"] .block-container { color: #1A2129; }
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] span,
+section[data-testid="stMain"] .stMarkdown p,
+section[data-testid="stMain"] [data-testid="stCaption"] p,
+section[data-testid="stMain"] label[data-testid="stWidgetLabel"] { color: #1A2129 !important; }
+/* sidebar white text */
+section[data-testid="stSidebar"] { background-color: #003087 !important; }
+section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] button,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stSidebar"] [data-testid="stCaption"] p,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] { color: rgba(255,255,255,0.9) !important; }
+
 :root {
-  --card-bg:      rgba(255,255,255,0.05);
-  --card-border:  rgba(128,128,128,0.2);
-  --muted:        #8896B3;
-  --muted-s:      #5A6880;
-  --ans-bg:       rgba(37,99,235,0.1);
-  --ans-border:   rgba(37,99,235,0.3);
-  --src-bg:       rgba(255,255,255,0.03);
+  --card-bg:      #FFFFFF;
+  --card-border:  #D1DCE5;
+  --muted:        #5C6B7A;
+  --muted-s:      #5C6B7A;
+  --ans-bg:       #EBF5FB;
+  --ans-border:   #BEE3F8;
+  --src-bg:       #F7FAFC;
 }
 
 .eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
 }
 
 .doc-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 13px;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 9px;
-  margin-bottom: 0;
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; background: var(--card-bg);
+  border: 1px solid var(--card-border); border-radius: 8px;
+  margin-bottom: 0; box-shadow: 0 1px 3px rgba(0,48,135,0.05);
 }
-.doc-stripe {
-  width: 3px;
-  min-width: 3px;
-  border-radius: 2px;
-  align-self: stretch;
-  min-height: 32px;
-}
+.doc-stripe { width: 3px; min-width: 3px; border-radius: 2px; align-self: stretch; min-height: 32px; }
 .doc-body { flex: 1; min-width: 0; }
 .doc-name {
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  font-size: 13px; font-weight: 600; color: #1A2129;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; gap: 5px;
 }
-.doc-meta {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 3px;
-  font-variant-numeric: tabular-nums;
-}
+.doc-meta { font-size: 11px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
 
 .badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 1.5px 7px;
-  border-radius: 20px;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #fff;
-  flex-shrink: 0;
-  white-space: nowrap;
+  display: inline-flex; align-items: center;
+  padding: 1.5px 7px; border-radius: 4px;
+  font-size: 9.5px; font-weight: 700; color: #fff;
+  flex-shrink: 0; white-space: nowrap;
 }
 
 .answer-card {
-  background: var(--ans-bg);
-  border: 1px solid var(--ans-border);
-  border-radius: 10px;
-  padding: 16px 18px;
-  font-size: 14px;
-  line-height: 1.72;
-  margin-bottom: 16px;
+  background: var(--ans-bg); border: 1px solid var(--ans-border);
+  border-radius: 8px; padding: 16px 18px;
+  font-size: 14px; line-height: 1.72; color: #1A2129; margin-bottom: 16px;
 }
 
 .source-item {
-  background: var(--src-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  padding: 10px 13px;
-  margin-bottom: 7px;
+  background: var(--src-bg); border: 1px solid var(--card-border);
+  border-radius: 8px; padding: 10px 13px; margin-bottom: 7px;
 }
-.source-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
+.source-header { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .source-ref { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.source-name { font-size: 12.5px; font-weight: 600; }
+.source-name { font-size: 12.5px; font-weight: 600; color: #1A2129; }
 .source-detail { font-size: 11px; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
 .source-excerpt {
-  font-size: 11.5px;
-  color: var(--muted);
-  margin-top: 7px;
-  padding-top: 7px;
-  border-top: 1px solid var(--card-border);
-  line-height: 1.5;
+  font-size: 11.5px; color: var(--muted); margin-top: 7px; padding-top: 7px;
+  border-top: 1px solid var(--card-border); line-height: 1.5;
 }
 
-.empty-state {
-  text-align: center;
-  padding: 30px 14px;
-  color: var(--muted);
-}
+.empty-state { text-align: center; padding: 30px 14px; color: var(--muted); }
 .empty-icon { font-size: 28px; margin-bottom: 8px; }
-.empty-text { font-size: 13.5px; font-weight: 500; }
-.empty-sub  { font-size: 12px; color: var(--muted-s); margin-top: 4px; }
+.empty-text { font-size: 13.5px; font-weight: 500; color: #1A2129; }
+.empty-sub  { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
 .suggestion-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--card-border);
-  font-size: 13.5px;
-  color: var(--muted);
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid var(--card-border);
+  font-size: 13.5px; color: #1A2129;
 }
 .suggestion-item:last-child { border-bottom: none; }
 
-/* Tighten library card rows — reduce gap between column pairs */
+/* Tighten library card rows */
 [data-testid="stHorizontalBlock"] {
-    gap: 4px !important;
-    margin-bottom: 6px !important;
+    gap: 4px !important; margin-bottom: 6px !important;
 }
 [data-testid="stHorizontalBlock"] [data-testid="stColumn"]:last-child button {
-    margin-top: 6px;
-    padding: 4px 8px !important;
-    min-height: 32px !important;
-    height: 32px !important;
-    font-size: 12px !important;
-    border-radius: 6px !important;
+    margin-top: 6px; padding: 4px 8px !important;
+    min-height: 32px !important; height: 32px !important;
+    font-size: 12px !important; border-radius: 6px !important;
+}
+
+/* KP header band */
+.kp-header {
+    background: linear-gradient(135deg, #003087 0%, #005EB8 100%);
+    border-radius: 10px; padding: 20px 26px 18px 26px;
+    margin-bottom: 22px; color: #fff;
+}
+.kp-header-step { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 5px; }
+.kp-header-title { font-size: 22px; font-weight: 800; color: #fff; margin: 0 0 3px 0; }
+.kp-header-sub { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] .block-container { background-color: #0D1B2A !important; color: #E2E8F0; }
+  [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li, [data-testid="stMarkdownContainer"] span, .stMarkdown p, [data-testid="stCaption"] p, label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
+  :root { --card-bg: #1A2535; --card-border: #2D3748; --muted: #90CDF4; --src-bg: #162030; --ans-bg: #1A2535; --ans-border: #2D5BA0; }
+  .doc-name, .source-name, .empty-text, .suggestion-item, .answer-card { color: #E2E8F0; }
+}
+:root[data-theme="dark"] { --card-bg: #1A2535; --card-border: #2D3748; --muted: #90CDF4; --src-bg: #162030; }
+:root[data-theme="dark"] .stApp, :root[data-theme="dark"] [data-testid="stAppViewContainer"] { background-color: #0D1B2A !important; color: #E2E8F0; }
+:root[data-theme="dark"] [data-testid="stMarkdownContainer"] p, :root[data-theme="dark"] label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
+:root[data-theme="light"] { --card-bg: #FFFFFF; --card-border: #D1DCE5; --muted: #5C6B7A; }
+:root[data-theme="light"] .stApp { background-color: #F4F7FA !important; color: #1A2129; }
+:root[data-theme="light"] [data-testid="stMarkdownContainer"] p, :root[data-theme="light"] label[data-testid="stWidgetLabel"] { color: #1A2129 !important; }
+
+/* ── Buttons — always visible ── */
+.stButton > button { border-radius: 6px !important; font-weight: 600 !important; }
+button[data-testid="baseButton-secondary"], .stButton > button:not([kind="primary"]) {
+    background-color: #FFFFFF !important; color: #003087 !important; border: 1.5px solid #D1DCE5 !important;
+}
+button[data-testid="baseButton-secondary"]:hover, .stButton > button:not([kind="primary"]):hover {
+    background-color: #EBF5FB !important; border-color: #006BB6 !important; color: #003087 !important;
+}
+button[data-testid="baseButton-primary"], .stButton > button[kind="primary"] {
+    background-color: #003087 !important; color: #ffffff !important; border-color: #003087 !important;
+}
+button[data-testid="baseButton-primary"]:hover, .stButton > button[kind="primary"]:hover {
+    background-color: #002060 !important; color: #ffffff !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -199,8 +201,12 @@ def _invalidate_docs() -> None:
 
 
 # ── Page header ────────────────────────────────────────────────────────────────
-st.title("📄 Health Documents")
-st.caption("Upload medical records and ask questions about your health data using AI.")
+st.markdown("""
+<div class="kp-header">
+    <div class="kp-header-step">Step 3 — Documents</div>
+    <div class="kp-header-title">📄 Health Documents</div>
+    <div class="kp-header-sub">Upload medical records and ask questions about your health data using AI.</div>
+</div>""", unsafe_allow_html=True)
 
 docs = _get_docs()
 

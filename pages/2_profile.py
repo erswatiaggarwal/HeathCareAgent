@@ -20,6 +20,7 @@ from db.audit_logger import log_action, PROFILE_VIEW, PROFILE_UPDATE
 from patient.bmi_calculator import bmi_category, bmi_color, calculate_bmi
 from patient.profile_store import load_profile, save_profile
 from patient.validator import validate_profile
+from config.kp_theme import inject_kp_css
 
 st.set_page_config(page_title="My Profile", page_icon="👤", layout="centered")
 
@@ -27,13 +28,17 @@ session = require_auth()
 user_id = session.user_id
 
 log_action(PROFILE_VIEW, user_id=user_id)
+inject_kp_css(st)
 
 # ── Load existing profile (pre-fill form on return visits) ────────────────────
 existing = load_profile(user_id)
 
-st.title("👤 My Health Profile")
-st.caption("Your baseline health information. Required fields are marked with *.")
-st.divider()
+st.markdown("""
+<div class="kp-header">
+    <div class="kp-header-step">Step 2 — Profile</div>
+    <div class="kp-header-title">👤 My Health Profile</div>
+    <div class="kp-header-sub">Your baseline health information. Required fields are marked with *.</div>
+</div>""", unsafe_allow_html=True)
 
 # ── Profile form ──────────────────────────────────────────────────────────────
 with st.form("profile_form"):

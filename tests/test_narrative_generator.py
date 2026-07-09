@@ -99,38 +99,38 @@ def _mock_llm(content: str):
 
 class TestGenerateNarrative:
     def test_returns_health_report_on_success(self):
-        with patch("clinician.narrative_generator._get_client",
+        with patch("clinician.narrative_generator.get_llm_client",
                    return_value=_mock_llm(_valid_llm_json())):
             report = generate_narrative(_snapshot_summary(), _eval_result())
         assert isinstance(report, HealthReport)
         assert report.error is None
 
     def test_summary_populated_from_llm(self):
-        with patch("clinician.narrative_generator._get_client",
+        with patch("clinician.narrative_generator.get_llm_client",
                    return_value=_mock_llm(_valid_llm_json())):
             report = generate_narrative(_snapshot_summary(), _eval_result())
         assert "LDL" in report.summary
 
     def test_urgent_alerts_from_llm(self):
-        with patch("clinician.narrative_generator._get_client",
+        with patch("clinician.narrative_generator.get_llm_client",
                    return_value=_mock_llm(_valid_llm_json())):
             report = generate_narrative(_snapshot_summary(), _eval_result())
         assert len(report.urgent_alerts) >= 1
 
     def test_recommendations_from_llm(self):
-        with patch("clinician.narrative_generator._get_client",
+        with patch("clinician.narrative_generator.get_llm_client",
                    return_value=_mock_llm(_valid_llm_json())):
             report = generate_narrative(_snapshot_summary(), _eval_result())
         assert len(report.recommendations) >= 1
 
     def test_disclaimer_always_present(self):
-        with patch("clinician.narrative_generator._get_client",
+        with patch("clinician.narrative_generator.get_llm_client",
                    return_value=_mock_llm(_valid_llm_json())):
             report = generate_narrative(_snapshot_summary(), _eval_result())
         assert report.disclaimer == _DISCLAIMER
 
     def test_generated_at_is_set(self):
-        with patch("clinician.narrative_generator._get_client",
+        with patch("clinician.narrative_generator.get_llm_client",
                    return_value=_mock_llm(_valid_llm_json())):
             report = generate_narrative(_snapshot_summary(), _eval_result())
         assert report.generated_at
@@ -138,7 +138,7 @@ class TestGenerateNarrative:
     def test_fallback_when_llm_raises(self):
         client = MagicMock()
         client.chat.completions.create.side_effect = RuntimeError("API timeout")
-        with patch("clinician.narrative_generator._get_client", return_value=client):
+        with patch("clinician.narrative_generator.get_llm_client", return_value=client):
             report = generate_narrative(_snapshot_summary(), _eval_result())
         assert report.error is not None
         assert isinstance(report.summary, str)
@@ -147,7 +147,7 @@ class TestGenerateNarrative:
     def test_fallback_alerts_contain_red_metrics(self):
         client = MagicMock()
         client.chat.completions.create.side_effect = RuntimeError("fail")
-        with patch("clinician.narrative_generator._get_client", return_value=client):
+        with patch("clinician.narrative_generator.get_llm_client", return_value=client):
             report = generate_narrative(_snapshot_summary(), _eval_result(red=1))
         assert len(report.urgent_alerts) == 1
         assert "LDL" in report.urgent_alerts[0]
@@ -155,7 +155,7 @@ class TestGenerateNarrative:
     def test_no_red_metrics_means_empty_fallback_alerts(self):
         client = MagicMock()
         client.chat.completions.create.side_effect = RuntimeError("fail")
-        with patch("clinician.narrative_generator._get_client", return_value=client):
+        with patch("clinician.narrative_generator.get_llm_client", return_value=client):
             report = generate_narrative(_snapshot_summary(), _eval_result(red=0))
         assert report.urgent_alerts == []
 
