@@ -258,45 +258,258 @@ section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] { color: rgba(255
     padding:10px 14px; margin-top:6px; font-size:12px; color:#5C6B7A;
 }
 
-/* ── Streamlit native button overrides ── */
-.stButton > button {
+/* ── Form inputs — explicit light styling so text is always visible ── */
+
+/* Text input, number input, date input */
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input,
+[data-testid="stDateInput"] input,
+[data-testid="stTimeInput"] input {
+    background-color: #FFFFFF !important;
+    color: #1A2129 !important;
+    border: 1.5px solid #D1DCE5 !important;
+    border-radius: 6px !important;
+    caret-color: #00A3AD !important;
+}
+[data-testid="stTextInput"] input:focus,
+[data-testid="stNumberInput"] input:focus,
+[data-testid="stDateInput"] input:focus {
+    border-color: #00A3AD !important;
+    box-shadow: 0 0 0 2px rgba(0,163,173,0.18) !important;
+    outline: none !important;
+}
+[data-testid="stTextInput"] input::placeholder,
+[data-testid="stNumberInput"] input::placeholder {
+    color: #9AABB8 !important;
+}
+
+/* Text area */
+[data-testid="stTextArea"] textarea {
+    background-color: #FFFFFF !important;
+    color: #1A2129 !important;
+    border: 1.5px solid #D1DCE5 !important;
+    border-radius: 6px !important;
+    caret-color: #00A3AD !important;
+}
+[data-testid="stTextArea"] textarea:focus {
+    border-color: #00A3AD !important;
+    box-shadow: 0 0 0 2px rgba(0,163,173,0.18) !important;
+    outline: none !important;
+}
+[data-testid="stTextArea"] textarea::placeholder { color: #9AABB8 !important; }
+
+/* Selectbox */
+[data-testid="stSelectbox"] > div > div {
+    background-color: #FFFFFF !important;
+    color: #1A2129 !important;
+    border: 1.5px solid #D1DCE5 !important;
+    border-radius: 6px !important;
+}
+[data-testid="stSelectbox"] > div > div:focus-within {
+    border-color: #00A3AD !important;
+    box-shadow: 0 0 0 2px rgba(0,163,173,0.18) !important;
+}
+[data-testid="stSelectbox"] span { color: #1A2129 !important; }
+/* Dropdown list */
+[data-baseweb="popover"] ul,
+[data-baseweb="menu"] { background-color: #FFFFFF !important; }
+[data-baseweb="menu"] li { color: #1A2129 !important; }
+[data-baseweb="menu"] li:hover { background-color: #EBF5FB !important; }
+[data-baseweb="option"] { color: #1A2129 !important; background: #FFFFFF !important; }
+[aria-selected="true"][data-baseweb="option"] { background: #EBF5FB !important; }
+
+/* Multiselect */
+[data-testid="stMultiSelect"] > div > div {
+    background-color: #FFFFFF !important;
+    border: 1.5px solid #D1DCE5 !important;
+    border-radius: 6px !important;
+    color: #1A2129 !important;
+}
+[data-testid="stMultiSelect"] span { color: #1A2129 !important; }
+/* Selected tag pills */
+[data-baseweb="tag"] {
+    background-color: #E0F5F6 !important;
+    color: #007F87 !important;
+}
+[data-baseweb="tag"] span { color: #007F87 !important; }
+
+/* Checkbox */
+[data-testid="stCheckbox"] label { color: #1A2129 !important; }
+[data-testid="stCheckbox"] input[type="checkbox"] { accent-color: #00A3AD; }
+/* Streamlit custom checkbox */
+[data-testid="stCheckbox"] [data-baseweb="checkbox"] > div:first-child {
+    background-color: #FFFFFF !important;
+    border: 2px solid #D1DCE5 !important;
+    border-radius: 4px !important;
+}
+[data-testid="stCheckbox"] input:checked + div [data-baseweb="checkbox"] > div:first-child,
+[data-testid="stCheckbox"] [data-baseweb="checkbox"][data-checked="true"] > div:first-child {
+    background-color: #00A3AD !important;
+    border-color: #00A3AD !important;
+}
+
+/* Radio buttons */
+[data-testid="stRadio"] label { color: #1A2129 !important; }
+[data-testid="stRadio"] [data-baseweb="radio"] > div:first-child {
+    background-color: #FFFFFF !important;
+    border: 2px solid #D1DCE5 !important;
+}
+[data-testid="stRadio"] [data-baseweb="radio"][data-checked="true"] > div:first-child {
+    background-color: #00A3AD !important;
+    border-color: #00A3AD !important;
+}
+
+/* Slider */
+[data-testid="stSlider"] [data-baseweb="slider"] [data-testid="stThumbValue"] { color: #1A2129 !important; }
+
+/* Widget labels (above every input) */
+[data-testid="stWidgetLabel"],
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label {
+    color: #1A2129 !important;
+    font-weight: 600 !important;
+}
+
+/* ── Streamlit native alert boxes (st.info / st.warning / st.error / st.success) ──
+   Override the default solid-color blocks with KP left-stripe style:
+   light tinted background + 4px coloured left border + dark readable text.    */
+
+/* Base reset — remove Streamlit's opaque coloured background */
+[data-testid="stAlert"] [data-baseweb="notification"],
+[data-baseweb="notification"] {
+    border-radius: 6px !important;
+    border: none !important;
+    border-left: 4px solid !important;
+    padding: 10px 14px !important;
+    font-size: 13.5px !important;
+}
+
+/* Info — blue left stripe */
+[data-testid="stAlertContentInfo"],
+[data-testid="stAlert"][data-baseweb="notification"][kind="info"],
+[data-baseweb="notification"][kind="info"],
+div[data-testid="stAlert"] > div[class*="info"],
+div[role="status"][class*="info"] {
+    background-color: #EBF5FB !important;
+    border-left-color: #006BB6 !important;
+    color: #1A2129 !important;
+}
+
+/* Warning — amber left stripe */
+[data-testid="stAlertContentWarning"],
+[data-baseweb="notification"][kind="warning"],
+div[data-testid="stAlert"] > div[class*="warning"] {
+    background-color: #FFFBEB !important;
+    border-left-color: #E8750A !important;
+    color: #1A2129 !important;
+}
+
+/* Error — red left stripe */
+[data-testid="stAlertContentError"],
+[data-baseweb="notification"][kind="error"],
+div[data-testid="stAlert"] > div[class*="error"] {
+    background-color: #FFF5F5 !important;
+    border-left-color: #CC0000 !important;
+    color: #1A2129 !important;
+}
+
+/* Success — green left stripe */
+[data-testid="stAlertContentSuccess"],
+[data-baseweb="notification"][kind="positive"],
+div[data-testid="stAlert"] > div[class*="success"] {
+    background-color: #F0FAF4 !important;
+    border-left-color: #00763D !important;
+    color: #1A2129 !important;
+}
+
+/* Force text colour on all children inside any alert */
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] div,
+[data-baseweb="notification"] p,
+[data-baseweb="notification"] span {
+    color: #1A2129 !important;
+}
+
+/* Alert icons — tint to match border colour */
+[data-testid="stAlertContentInfo"] svg    { color: #006BB6 !important; fill: #006BB6 !important; }
+[data-testid="stAlertContentWarning"] svg { color: #E8750A !important; fill: #E8750A !important; }
+[data-testid="stAlertContentError"] svg   { color: #CC0000 !important; fill: #CC0000 !important; }
+[data-testid="stAlertContentSuccess"] svg { color: #00763D !important; fill: #00763D !important; }
+
+/* ── Button wrappers — transparent background, no blue bleed ── */
+.stButton, .stDownloadButton, .stFormSubmitButton, .stLinkButton {
+    background: transparent !important;
+}
+
+/* ── Base button shape — all button types share this ── */
+.stButton > button,
+.stDownloadButton > button,
+.stFormSubmitButton > button,
+.stLinkButton > a {
     border-radius: 6px !important;
     font-weight: 600 !important;
     font-size: 13.5px !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: background-color 0.15s, border-color 0.15s !important;
 }
-/* Secondary (default) — white bg, navy text, always visible */
-button[data-testid="baseButton-secondary"],
-.stButton > button:not([kind="primary"]) {
-    background-color: #FFFFFF !important;
-    color: #003087 !important;
-    border: 1.5px solid #D1DCE5 !important;
-}
-button[data-testid="baseButton-secondary"]:hover,
-.stButton > button:not([kind="primary"]):hover {
-    background-color: #EBF5FB !important;
-    border-color: #006BB6 !important;
-    color: #003087 !important;
-}
-/* Primary — navy bg, white text */
-button[data-testid="baseButton-primary"],
+
+/* ── ALL BUTTONS — teal background, white text ── */
+.stButton > button,
 .stButton > button[kind="primary"],
-.stButton > button[data-testid="baseButton-primary"] {
-    background-color: #003087 !important;
-    border-color: #003087 !important;
+.stButton > button[kind="secondary"],
+.stButton > button[data-testid="baseButton-primary"],
+.stButton > button[data-testid="baseButton-secondary"],
+.stFormSubmitButton > button,
+.stFormSubmitButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="secondary"],
+.stDownloadButton > button,
+.stLinkButton > a,
+button[data-testid="baseButton-primary"],
+button[data-testid="baseButton-secondary"] {
+    background-color: #00A3AD !important;
+    border: 1.5px solid #00A3AD !important;
     color: #ffffff !important;
 }
-button[data-testid="baseButton-primary"]:hover,
-.stButton > button[kind="primary"]:hover {
-    background-color: #002060 !important;
-    border-color: #002060 !important;
+/* Force white on any child element (p, span, div) inside every button */
+.stButton > button *,
+.stFormSubmitButton > button *,
+.stDownloadButton > button *,
+.stLinkButton > a * {
     color: #ffffff !important;
 }
-div[data-testid="stForm"] {
-    border: 1px solid #D1DCE5 !important;
-    border-radius: 8px !important;
-    padding: 20px !important;
-    background: #FFFFFF !important;
+/* Hover — slightly darker teal */
+.stButton > button:hover,
+.stFormSubmitButton > button:hover,
+.stDownloadButton > button:hover,
+.stLinkButton > a:hover {
+    background-color: #007F87 !important;
+    border-color: #007F87 !important;
+    color: #ffffff !important;
 }
+.stLinkButton > a {
+    padding: 0.4rem 0.8rem !important;
+    text-decoration: none !important;
+}
+
+/* ── Sidebar buttons — same teal, slightly translucent ── */
+section[data-testid="stSidebar"] .stButton > button,
+section[data-testid="stSidebar"] .stLinkButton > a {
+    background-color: #00A3AD !important;
+    border: 1.5px solid rgba(255,255,255,0.3) !important;
+    color: #ffffff !important;
+}
+section[data-testid="stSidebar"] .stButton > button *,
+section[data-testid="stSidebar"] .stLinkButton > a * {
+    color: #ffffff !important;
+}
+section[data-testid="stSidebar"] .stButton > button:hover {
+    background-color: #007F87 !important;
+}
+
 .stTabs [data-baseweb="tab-list"] {
     border-bottom: 2px solid #D1DCE5 !important;
     background: transparent !important;
@@ -306,58 +519,35 @@ div[data-testid="stForm"] {
     font-weight: 600 !important;
 }
 .stTabs [aria-selected="true"] {
-    color: #003087 !important;
-    border-bottom: 2px solid #003087 !important;
+    color: #00A3AD !important;
+    border-bottom: 2px solid #00A3AD !important;
 }
 .stSidebar { background: #002060 !important; }
 
-/* ── Dark mode ── */
+/* ── Custom HTML component dark-mode overrides (cards, rows, text) ──
+   Streamlit widgets are handled by config.toml base="light".
+   These only affect the hand-authored HTML injected via st.markdown(). */
 @media (prefers-color-scheme: dark) {
-    .stApp, [data-testid="stAppViewContainer"] { background-color: #0D1B2A !important; }
-    section[data-testid="stMain"], section[data-testid="stMain"] .block-container { color: #E2E8F0; }
-    section[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
-    section[data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
-    section[data-testid="stMain"] [data-testid="stMarkdownContainer"] span,
-    section[data-testid="stMain"] .stMarkdown p,
-    section[data-testid="stMain"] [data-testid="stCaption"] p,
-    section[data-testid="stMain"] label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
-    .kp-card, .kp-doc-card, .kp-kpi { background:#1A2535; border-color:#2D3748; }
-    .kp-card-title { color:#63B3ED; border-bottom-color:#2D3748; }
-    .kp-row { border-bottom-color:#2D3748; }
-    .kp-row-label, .kp-kpi-label, .kp-kpi-sub { color:#90CDF4; }
-    .kp-row-value, .kp-metric-name, .kp-kpi-val { color:#E2E8F0; }
-    .kp-body, .kp-step-text { color:#E2E8F0; }
-    .kp-step { border-bottom-color:#2D3748; }
-    .kp-rx { background:#162028; border-color:#2C5F64; }
-    .kp-rx-title { color:#4FD1C5; }
-    .kp-rx-label { color:#90CDF4; }
-    .kp-rx-value { color:#E2E8F0; }
-    .kp-rx-tip { color:#A0AEC0; border-top-color:#2C5F64; }
-    .kp-ex-note { background:#162028; color:#81E6D9; }
-    .kp-doctor { background:#2D1B1B; border-color:#FC8181; }
-    .kp-doctor-sub { color:#CBD5E0; }
-    .kp-disclaimer { background:#1A2535; border-color:#2D3748; color:#A0AEC0; }
-    .kp-check { border-bottom-color:#2D3748; }
-    .kp-check-label { color:#E2E8F0; }
-    .kp-check-sub { color:#90CDF4; }
+    .kp-card, .kp-doc-card, .kp-kpi { background:#1A2535 !important; border-color:#2D3748 !important; }
+    .kp-card-title { color:#63B3ED !important; border-bottom-color:#2D3748 !important; }
+    .kp-row { border-bottom-color:#2D3748 !important; }
+    .kp-row-label, .kp-kpi-label, .kp-kpi-sub { color:#90CDF4 !important; }
+    .kp-row-value, .kp-metric-name, .kp-kpi-val { color:#E2E8F0 !important; }
+    .kp-body, .kp-step-text { color:#E2E8F0 !important; }
+    .kp-step { border-bottom-color:#2D3748 !important; }
+    .kp-rx { background:#162028 !important; border-color:#2C5F64 !important; }
+    .kp-rx-title { color:#4FD1C5 !important; }
+    .kp-rx-label { color:#90CDF4 !important; }
+    .kp-rx-value { color:#E2E8F0 !important; }
+    .kp-rx-tip { color:#A0AEC0 !important; border-top-color:#2C5F64 !important; }
+    .kp-ex-note { background:#162028 !important; color:#81E6D9 !important; }
+    .kp-doctor { background:#2D1B1B !important; border-color:#FC8181 !important; }
+    .kp-doctor-sub { color:#CBD5E0 !important; }
+    .kp-disclaimer { background:#1A2535 !important; border-color:#2D3748 !important; color:#A0AEC0 !important; }
+    .kp-check { border-bottom-color:#2D3748 !important; }
+    .kp-check-label { color:#E2E8F0 !important; }
+    .kp-check-sub { color:#90CDF4 !important; }
 }
-:root[data-theme="dark"] .stApp,
-:root[data-theme="dark"] [data-testid="stAppViewContainer"] { background-color: #0D1B2A !important; }
-:root[data-theme="dark"] section[data-testid="stMain"] { color: #E2E8F0; }
-:root[data-theme="dark"] section[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
-:root[data-theme="dark"] section[data-testid="stMain"] label[data-testid="stWidgetLabel"] { color: #E2E8F0 !important; }
-:root[data-theme="dark"] .kp-card,
-:root[data-theme="dark"] .kp-doc-card,
-:root[data-theme="dark"] .kp-kpi { background:#1A2535 !important; border-color:#2D3748 !important; }
-:root[data-theme="dark"] .kp-body,
-:root[data-theme="dark"] .kp-step-text,
-:root[data-theme="dark"] .kp-row-value { color:#E2E8F0 !important; }
-
-:root[data-theme="light"] .stApp,
-:root[data-theme="light"] [data-testid="stAppViewContainer"] { background-color: #F4F7FA !important; }
-:root[data-theme="light"] section[data-testid="stMain"] { color: #1A2129; }
-:root[data-theme="light"] section[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
-:root[data-theme="light"] section[data-testid="stMain"] label[data-testid="stWidgetLabel"] { color: #1A2129 !important; }
 </style>
 """
 

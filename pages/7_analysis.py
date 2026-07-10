@@ -27,6 +27,7 @@ from datetime import date
 import streamlit as st
 
 from auth.session_guard import require_auth
+from config.kp_theme import inject_kp_css
 from db.audit_logger import log_action, CLINICIAN_ANALYSIS
 from clinician.data_collector import collect_patient_data, PatientSnapshot
 from clinician.evaluator import evaluate_patient, EvaluationResult, MetricEvaluation
@@ -38,6 +39,7 @@ from notifications.alert_manager import check_and_alert
 from db.audit_logger import REPORT_SHARED_WITH_PROVIDER
 
 st.set_page_config(page_title="AI Health Analysis", page_icon="🧠", layout="wide")
+inject_kp_css(st)
 
 session = require_auth()
 user_id = session.user_id

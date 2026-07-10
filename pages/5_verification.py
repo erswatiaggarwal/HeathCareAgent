@@ -15,6 +15,7 @@ import html as _html
 import streamlit as st
 
 from auth.session_guard import require_auth
+from config.kp_theme import inject_kp_css
 from db.audit_logger import log_action, VERIFICATION_CHECK
 from verification.readiness_checker import (
     DataReadinessReport,
@@ -25,6 +26,7 @@ from verification.readiness_checker import (
 )
 
 st.set_page_config(page_title="Data Verification", page_icon="✅", layout="wide")
+inject_kp_css(st)
 
 session = require_auth()
 user_id = session.user_id

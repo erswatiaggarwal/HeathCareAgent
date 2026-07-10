@@ -9,12 +9,14 @@ in retrieval_engine — loaded once per process, not per rerun.
 import streamlit as st
 
 from auth.session_guard import require_auth
+from config.kp_theme import inject_kp_css
 from db.audit_logger import log_action, PDF_UPLOAD, PDF_DELETE, RAG_QUERY
 from patient.validator import validate_pdf_upload
 from rag.pdf_ingestor import IngestResult, delete_document, ingest_pdf, list_documents
 from rag.retrieval_engine import generate_answer, search
 
 st.set_page_config(page_title="Health Documents", page_icon="📄", layout="wide")
+inject_kp_css(st)
 
 session = require_auth()
 user_id = session.user_id

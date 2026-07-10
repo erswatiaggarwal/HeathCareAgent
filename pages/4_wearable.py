@@ -14,11 +14,13 @@ from the iPhone Health app.
 import streamlit as st
 
 from auth.session_guard import require_auth
+from config.kp_theme import inject_kp_css
 from db.audit_logger import log_action, WEARABLE_UPLOAD
 from patient.validator import validate_wearable_upload
 from wearable.apple_health_parser import get_kpis, parse_export, save_to_supabase
 
 st.set_page_config(page_title="Wearable Data", page_icon="⌚", layout="wide")
+inject_kp_css(st)
 
 session = require_auth()
 user_id = session.user_id

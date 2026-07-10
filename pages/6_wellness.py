@@ -14,10 +14,12 @@ Why a dedicated page (not embedded in analysis):
 import streamlit as st
 
 from auth.session_guard import require_auth
+from config.kp_theme import inject_kp_css
 from verification.readiness_checker import run_full_check
 from clinician.data_collector import WellnessIntake
 
 st.set_page_config(page_title="Wellness Check-In", page_icon="💚", layout="wide")
+inject_kp_css(st)
 
 session = require_auth()
 user_id = session.user_id

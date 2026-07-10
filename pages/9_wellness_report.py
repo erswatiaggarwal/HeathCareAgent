@@ -22,11 +22,13 @@ import html as _html
 import streamlit as st
 
 from auth.session_guard import require_auth
+from config.kp_theme import inject_kp_css
 from clinician.evaluator import MetricEvaluation
 from clinician.wellness_report_generator import generate_wellness_report, ExerciseRx
 from clinician.provider_navigator import get_provider_info
 
 st.set_page_config(page_title="Wellness Report", page_icon="📋", layout="centered")
+inject_kp_css(st)
 
 session = require_auth()
 
