@@ -3,7 +3,21 @@ Data collector — assembles a PatientSnapshot from three independent sources:
 
   Tier 1 — Profile: profile SQL query → age, gender, BMI, blood_type
   Tier 2 — Wearable: reuses wearable.apple_health_parser.get_kpis() → 30-day window
-  Tier 3 — Lab values: 1 bulk chunk fetch + clinician/lab_extractor.py regex
+  Tier 3 — Lab values: 4 domain-scoped SQL queries + clinician/lab_extractor.py regex
+
+Lab retrieval strategy (v1.5):
+  Four indexed SQL queries — one per clinical domain (lipids, thyroid, metabolic,
+  vitamins_bp) — each filtering on (user_id, doc_type='lab_result', clinical_domains).
+  Returns ~5-10 chunks per domain after deduplication (~25 chunks total).
+  Regex then runs on those 25 chunks instead of scanning 200-500 rows.
+
+  Index path:
+    B-tree (user_id, doc_type, report_date DESC)  → narrows to lab_result rows
+    GIN    (clinical_domains)                      → containment filter @> [domain]
+    Result ordered by is_table DESC, report_date DESC (table chunks first, newest first)
+
+  Fallback for rows ingested before v1.5 (clinical_domains IS NULL):
+    Falls back to doc_type-only filter, preserving pre-migration behaviour.
 
 All three fetches happen in this module. The caller (pages/7_analysis.py) receives
 a PatientSnapshot and never touches DB or regex — clean separation of concerns.
@@ -102,8 +116,8 @@ def collect_patient_data(user_id: str, intake: WellnessIntake) -> PatientSnapsho
         n_days = max(v.get("days", 0) for v in wearable_kpis.values()) if wearable_kpis else 0
         sources.append(f"{n_days}-day wearable data" if n_days else "Wearable data")
 
-    # ── Tier 3: Lab values (bulk chunk fetch + regex) ──────────────────────────
-    chunks     = _fetch_all_chunks(user_id)
+    # ── Tier 3: Lab values (domain-scoped fetch + regex) ──────────────────────
+    chunks     = _fetch_lab_chunks(user_id)
     lab_values = extract_all_markers(chunks) if chunks else {}
 
     if lab_values:
@@ -137,22 +151,61 @@ def collect_patient_data(user_id: str, intake: WellnessIntake) -> PatientSnapsho
 
 # ── Private helpers ────────────────────────────────────────────────────────────
 
-def _fetch_all_chunks(user_id: str) -> list[dict]:
-    """
-    Bulk-fetch all document_chunks for this user in one query.
+# Clinical domains — must match _DOMAIN_KEYWORDS in rag/pdf_ingestor.py
+_CLINICAL_DOMAINS = ("lipids", "thyroid", "metabolic", "vitamins_bp")
 
-    Single round-trip beats calling search() per marker (11 × SentenceTransformer
-    + pgvector = 10–30 s). Filtering by keyword happens in Python (lab_extractor).
+
+def _fetch_lab_chunks(user_id: str) -> list[dict]:
+    """
+    Four domain-scoped SQL queries — one per clinical domain.
+
+    Each query hits two indexes:
+      B-tree (user_id, doc_type, report_date DESC)  — narrows to lab_result rows
+      GIN    (clinical_domains)                      — @> containment per domain
+
+    Chunks are ordered table-first (is_table DESC) then newest-first (report_date DESC)
+    so regex sees the most structured, most recent content first.
+
+    Deduplicates by chunk id — a comprehensive metabolic panel chunk classified
+    as both 'lipids' and 'metabolic' is only passed to extract_all_markers once.
+
+    Fallback: if no domain-classified rows exist (pre-v1.5 data), falls back to
+    a plain doc_type filter so existing ingested data keeps working.
     """
     try:
         sb   = get_client()
-        resp = (
-            sb.table("document_chunks")
-            .select("content, metadata")
-            .eq("user_id", user_id)
-            .execute()
-        )
-        return resp.data or []
+        seen: set[str] = set()
+        rows: list[dict] = []
+
+        for domain in _CLINICAL_DOMAINS:
+            resp = (
+                sb.table("document_chunks")
+                .select("id, content, metadata")
+                .eq("user_id", user_id)
+                .eq("doc_type", "lab_result")
+                .contains("clinical_domains", [domain])
+                .order("is_table", desc=True)
+                .order("report_date", desc=True)
+                .execute()
+            )
+            for row in (resp.data or []):
+                if row["id"] not in seen:
+                    seen.add(row["id"])
+                    rows.append(row)
+
+        # Fallback for rows ingested before v1.5 (clinical_domains IS NULL)
+        if not rows:
+            resp_legacy = (
+                sb.table("document_chunks")
+                .select("id, content, metadata")
+                .eq("user_id", user_id)
+                .eq("doc_type", "lab_result")
+                .order("report_date", desc=True)
+                .execute()
+            )
+            rows = resp_legacy.data or []
+
+        return rows
     except Exception:
         return []
 

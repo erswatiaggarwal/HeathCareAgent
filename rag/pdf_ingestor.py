@@ -50,6 +50,39 @@ _STORAGE_BUCKET = "health-documents"
 # Lazy-loaded model — only initialised when the first PDF is ingested.
 _embedder: SentenceTransformer | None = None
 
+# ── Clinical domain keyword classifier ────────────────────────────────────────
+# Mirrors the groupings in lab_extractor._MarkerConfig at domain level.
+# Runs at ingest time (once per chunk, free) so query time needs no vector search.
+_DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "lipids": (
+        "ldl", "hdl", "cholesterol", "triglyceride", "lipid",
+        "low-density lipoprotein", "high-density lipoprotein", "vldl",
+    ),
+    "thyroid": (
+        "tsh", "thyroid", " t4", " t3", "thyroxine",
+        "triiodothyronine", "thyrotropin",
+    ),
+    "metabolic": (
+        "glucose", "hba1c", "hemoglobin a", "blood sugar",
+        "insulin", " a1c", "fasting blood",
+    ),
+    "vitamins_bp": (
+        "vitamin d", "25-oh", "calcidiol", "vitamin b12", "cobalamin",
+        "b12 ", "b-12", "blood pressure", "systolic", "diastolic", "mmhg",
+    ),
+}
+
+
+def _classify_domains(text: str) -> list[str]:
+    """
+    Return the clinical domains whose keywords appear in text.
+    A chunk can belong to multiple domains — e.g. a comprehensive metabolic
+    panel chunk containing both LDL and glucose gets ['lipids', 'metabolic'].
+    Empty list for non-lab or unrecognised content.
+    """
+    t = text.lower()
+    return [d for d, kws in _DOMAIN_KEYWORDS.items() if any(kw in t for kw in kws)]
+
 
 @dataclass
 class IngestResult:
@@ -253,10 +286,14 @@ def _build_chunks(
         text = table["text"].strip()
         if text:
             chunks.append({
-                "user_id":  user_id,
-                "doc_id":   doc_id,
-                "content":  text,
-                "metadata": make_meta(table["page_number"], "TABLE", True),
+                "user_id":          user_id,
+                "doc_id":           doc_id,
+                "content":          text,
+                "doc_type":         doc_type,
+                "report_date":      report_date,
+                "is_table":         True,
+                "clinical_domains": _classify_domains(text) if doc_type == "lab_result" else [],
+                "metadata":         make_meta(table["page_number"], "TABLE", True),
             })
 
     # Narrative text chunks — split by section, then by word window
@@ -264,16 +301,17 @@ def _build_chunks(
     sections  = _split_into_sections(full_text)
 
     for section_name, section_text in sections:
-        for i, page_num in enumerate(range(1, len(pages_text) + 1)):
-            # Attribute chunks to the page where the section content starts
-            pass
         for chunk_text in _word_window(section_text):
             if chunk_text.strip():
                 chunks.append({
-                    "user_id":  user_id,
-                    "doc_id":   doc_id,
-                    "content":  chunk_text,
-                    "metadata": make_meta(1, section_name, False),
+                    "user_id":          user_id,
+                    "doc_id":           doc_id,
+                    "content":          chunk_text,
+                    "doc_type":         doc_type,
+                    "report_date":      report_date,
+                    "is_table":         False,
+                    "clinical_domains": _classify_domains(chunk_text) if doc_type == "lab_result" else [],
+                    "metadata":         make_meta(1, section_name, False),
                 })
 
     return chunks
@@ -328,11 +366,15 @@ def _embed_and_save(chunks: list[dict]) -> None:
     rows = []
     for chunk, emb in zip(chunks, embeddings):
         rows.append({
-            "user_id":   chunk["user_id"],
-            "doc_id":    chunk["doc_id"],
-            "content":   chunk["content"],
-            "embedding": emb.tolist(),
-            "metadata":  chunk["metadata"],
+            "user_id":          chunk["user_id"],
+            "doc_id":           chunk["doc_id"],
+            "content":          chunk["content"],
+            "embedding":        emb.tolist(),
+            "doc_type":         chunk["doc_type"],
+            "report_date":      chunk["report_date"],
+            "is_table":         chunk["is_table"],
+            "clinical_domains": chunk["clinical_domains"] or None,  # store NULL not [] for non-lab
+            "metadata":         chunk["metadata"],
         })
 
     # Batch insert in groups of 100 to stay within Supabase request size limits

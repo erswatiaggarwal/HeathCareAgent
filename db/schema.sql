@@ -1,6 +1,24 @@
--- HeathCareAgent — Supabase Schema  v1.3
+-- HeathCareAgent — Supabase Schema  v1.5
 -- Run this entire file in: Supabase Dashboard → SQL Editor → Run
 -- Order: extensions → tables → indexes → triggers → RLS → functions → storage
+--
+-- CHANGELOG v1.5:
+--   ADDED: clinical_domains TEXT[] and is_table BOOL as direct columns on document_chunks.
+--          clinical_domains is classified at ingest time by keyword matching — no LLM needed.
+--          GIN index on clinical_domains turns each domain fetch into a set-containment
+--          lookup instead of a full-text scan.  is_table promoted from metadata JSONB so
+--          ORDER BY is_table DESC (table chunks first) can use a plain B-tree index.
+--          Together these eliminate Python-side _filter_chunks scanning 300+ rows × 12
+--          times; regex now runs over ~5-10 domain-relevant chunks per marker group.
+--
+-- CHANGELOG v1.4:
+--   ADDED: doc_type and report_date as direct columns on document_chunks.
+--          Previously buried in metadata JSONB — JSONB expression filters cannot use
+--          B-tree indexes, forcing a full table scan on every clinical analysis fetch.
+--          Direct columns allow a composite index (user_id, doc_type, report_date DESC)
+--          so the clinical agent fetches only lab_result chunks in one indexed query.
+--          match_documents() updated to filter on the direct column (10-100× faster
+--          for patients with large document histories).
 --
 -- CHANGELOG v1.3:
 --   ADDED: provider_name, provider_phone, provider_email, provider_scheduling_url
@@ -148,14 +166,21 @@ CREATE INDEX IF NOT EXISTS idx_wearable_user_metric_date
 -- Stored in same DB as patient data so one RLS policy covers both.
 -- embedding NOT NULL: a chunk with NULL embedding silently returns 0-similarity
 -- in every search and wastes storage — fail loudly at insert instead.
+-- doc_type + report_date are direct columns (not just metadata JSONB) so the
+-- planner can use the composite B-tree index below — JSONB expression filters
+-- cannot be indexed with B-tree and force a full table scan.
 CREATE TABLE IF NOT EXISTS document_chunks (
-    id         UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
-    user_id    TEXT        NOT NULL,
-    doc_id     TEXT        NOT NULL REFERENCES documents(doc_id) ON DELETE CASCADE,
-    content    TEXT        NOT NULL,
-    embedding  vector(384) NOT NULL,   -- was nullable in v1.0; NULL breaks similarity search
-    metadata   JSONB,                  -- {section, page_number, is_table, doc_type, report_date, filename}
-    created_at TIMESTAMPTZ DEFAULT NOW()
+    id               UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id          TEXT        NOT NULL,
+    doc_id           TEXT        NOT NULL REFERENCES documents(doc_id) ON DELETE CASCADE,
+    content          TEXT        NOT NULL,
+    embedding        vector(384) NOT NULL,
+    doc_type         TEXT,       -- v1.4: promoted from metadata — B-tree indexed
+    report_date      DATE,       -- v1.4: promoted from metadata — B-tree indexed
+    clinical_domains TEXT[],     -- v1.5: ['lipids','thyroid','metabolic','vitamins_bp'] — GIN indexed
+    is_table         BOOL,       -- v1.5: promoted from metadata — table chunks ordered first
+    metadata         JSONB,      -- {section, page_number, filename} — backwards compat
+    created_at       TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- IVFFlat for approximate nearest-neighbour search.
@@ -173,6 +198,20 @@ CREATE INDEX IF NOT EXISTS idx_chunks_embedding
 -- but this index helps the planner find them without scanning all chunks).
 CREATE INDEX IF NOT EXISTS idx_chunks_user_doc
     ON document_chunks (user_id, doc_id);
+
+-- Clinical agent fetch: WHERE user_id = ? AND doc_type = 'lab_result' ORDER BY report_date DESC
+-- This index makes that query O(log n) instead of O(n) regardless of document history size.
+CREATE INDEX IF NOT EXISTS idx_chunks_user_type_date
+    ON document_chunks (user_id, doc_type, report_date DESC NULLS LAST);
+
+-- Domain containment filter: WHERE clinical_domains @> ARRAY['lipids']
+-- GIN is required for array containment (@>) — B-tree does not support it.
+CREATE INDEX IF NOT EXISTS idx_chunks_clinical_domains
+    ON document_chunks USING GIN (clinical_domains);
+
+-- Table-first ordering within a domain result set.
+CREATE INDEX IF NOT EXISTS idx_chunks_is_table
+    ON document_chunks (user_id, is_table DESC NULLS LAST);
 
 
 -- ── 2e. audit_log ─────────────────────────────────────────────────────────────
@@ -278,7 +317,11 @@ BEGIN
         (1 - (dc.embedding <=> query_embedding))::FLOAT AS similarity
     FROM document_chunks dc
     WHERE dc.user_id = match_user_id
-      AND (filter_doc_type IS NULL OR dc.metadata->>'doc_type' = filter_doc_type)
+      -- Direct column filter (uses idx_chunks_user_type_date B-tree index).
+      -- Falls back to JSONB expression for rows ingested before v1.4 migration.
+      AND (filter_doc_type IS NULL
+           OR dc.doc_type = filter_doc_type
+           OR (dc.doc_type IS NULL AND dc.metadata->>'doc_type' = filter_doc_type))
       AND (filter_doc_id   IS NULL OR dc.doc_id = filter_doc_id)
       AND (1 - (dc.embedding <=> query_embedding)) > match_threshold
     ORDER BY dc.embedding <=> query_embedding   -- ASC = closest first
@@ -316,6 +359,81 @@ ALTER TABLE patients ADD COLUMN IF NOT EXISTS provider_name           TEXT;
 ALTER TABLE patients ADD COLUMN IF NOT EXISTS provider_phone          TEXT;
 ALTER TABLE patients ADD COLUMN IF NOT EXISTS provider_email          TEXT;
 ALTER TABLE patients ADD COLUMN IF NOT EXISTS provider_scheduling_url TEXT;
+
+
+-- ── 7. v1.4 migrations (run on existing v1.3 databases) ──────────────────────
+-- Promotes doc_type and report_date from metadata JSONB to direct indexed columns.
+-- Step 1: add columns (idempotent)
+ALTER TABLE document_chunks ADD COLUMN IF NOT EXISTS doc_type    TEXT;
+ALTER TABLE document_chunks ADD COLUMN IF NOT EXISTS report_date DATE;
+
+-- Step 2: backfill from metadata for all existing rows
+UPDATE document_chunks
+SET
+    doc_type    = metadata->>'doc_type',
+    report_date = CASE
+                    WHEN metadata->>'report_date' IS NOT NULL
+                     AND metadata->>'report_date' ~ '^\d{4}-\d{2}-\d{2}$'
+                    THEN (metadata->>'report_date')::DATE
+                    ELSE NULL
+                  END
+WHERE doc_type IS NULL;
+
+-- Step 3: composite index for the clinical agent fetch query
+-- (user_id, doc_type, report_date DESC) covers:
+--   WHERE user_id = ? AND doc_type = 'lab_result' ORDER BY report_date DESC
+CREATE INDEX IF NOT EXISTS idx_chunks_user_type_date
+    ON document_chunks (user_id, doc_type, report_date DESC NULLS LAST);
+
+-- Step 4: re-run VACUUM ANALYZE so the planner picks up the new index statistics
+VACUUM ANALYZE document_chunks;
+
+
+-- ── 8. v1.5 migrations (run on existing v1.4 databases) ──────────────────────
+-- Step 1: add columns (idempotent)
+ALTER TABLE document_chunks ADD COLUMN IF NOT EXISTS clinical_domains TEXT[];
+ALTER TABLE document_chunks ADD COLUMN IF NOT EXISTS is_table         BOOL;
+
+-- Step 2: backfill is_table from metadata JSONB
+UPDATE document_chunks
+SET    is_table = (metadata->>'is_table')::bool
+WHERE  is_table IS NULL AND metadata ? 'is_table';
+
+-- Step 3: backfill clinical_domains for lab_result chunks using keyword matching.
+-- Uses array_remove(ARRAY[...], NULL) to build only the matching domain entries.
+-- A chunk can belong to multiple domains (e.g. a comprehensive metabolic panel
+-- has both lipids and glucose values).
+UPDATE document_chunks
+SET clinical_domains = array_remove(ARRAY[
+    CASE WHEN content ILIKE ANY(ARRAY[
+            '%ldl%','%hdl%','%cholesterol%','%triglyceride%','%lipid%',
+            '%low-density%','%high-density%','%vldl%'])
+         THEN 'lipids' END,
+    CASE WHEN content ILIKE ANY(ARRAY[
+            '%tsh%','%thyroid%','% t4%','% t3%',
+            '%thyroxine%','%triiodothyronine%','%thyrotropin%'])
+         THEN 'thyroid' END,
+    CASE WHEN content ILIKE ANY(ARRAY[
+            '%glucose%','%hba1c%','%hemoglobin a%','%blood sugar%',
+            '%insulin%','% a1c%'])
+         THEN 'metabolic' END,
+    CASE WHEN content ILIKE ANY(ARRAY[
+            '%vitamin d%','%25-oh%','%calcidiol%','%vitamin b12%',
+            '%cobalamin%','%b12 %','%b-12%',
+            '%blood pressure%','%systolic%','%diastolic%','%mmhg%'])
+         THEN 'vitamins_bp' END
+], NULL)
+WHERE doc_type = 'lab_result' AND clinical_domains IS NULL;
+
+-- Step 4: create indexes
+CREATE INDEX IF NOT EXISTS idx_chunks_clinical_domains
+    ON document_chunks USING GIN (clinical_domains);
+
+CREATE INDEX IF NOT EXISTS idx_chunks_is_table
+    ON document_chunks (user_id, is_table DESC NULLS LAST);
+
+-- Step 5: update statistics so the planner uses the new indexes immediately
+VACUUM ANALYZE document_chunks;
 
 
 -- ── 7. After first data load ──────────────────────────────────────────────────
