@@ -33,6 +33,7 @@ from clinician.thresholds import (
     ThresholdBand,
 )
 from clinician.data_collector import PatientSnapshot
+from clinician.emergency_gate import check_emergency, EmergencyCheck
 
 
 # ── Output models ─────────────────────────────────────────────────────────────
@@ -78,6 +79,7 @@ class EvaluationResult:
     metrics:      list[MetricEvaluation]
     cvd_risk:     CVDRisk | None
     thyroid_risk: ThyroidRisk | None
+    emergency:    EmergencyCheck | None = None   # deterministic gate; can only ratchet up
     evaluated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -190,10 +192,19 @@ def evaluate_patient(snapshot: PatientSnapshot) -> EvaluationResult:
     cvd_risk     = _compute_cvd_risk(snapshot, metrics)
     thyroid_risk = _compute_thyroid_risk(snapshot, metrics)
 
+    # ── Emergency gate — runs on measured values and structured symptoms,
+    # before and independent of any LLM narrative.
+    emergency = check_emergency(
+        systolic=_lab_val_or_wearable(snapshot, "systolic_bp"),
+        diastolic=_lab_val_or_wearable(snapshot, "diastolic_bp"),
+        symptoms=snapshot.intake.symptoms if snapshot.intake else None,
+    )
+
     return EvaluationResult(
         metrics=metrics,
         cvd_risk=cvd_risk,
         thyroid_risk=thyroid_risk,
+        emergency=emergency,
     )
 
 

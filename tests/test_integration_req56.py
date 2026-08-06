@@ -86,9 +86,13 @@ _LAB_VALUES = {
     "tsh":               LabValue("tsh",  "TSH",              2.5, "mIU/L",  2.5, "mIU/L", "2026-01-10", "thyroid.pdf"),
 }
 
+# Non-acute symptoms only — an acute sign (e.g. shortness of breath) would
+# correctly trip the emergency gate and short-circuit the chatbot before the
+# LLM call these tests inspect. Acute-symptom escalation is covered by
+# test_chat_escalates_on_acute_intake_symptom and tests/test_safety_redflags.py.
 _WELLNESS = WellnessIntake(
-    wellness_text="Occasional chest tightness when climbing stairs.",
-    symptoms=["Shortness of breath"],
+    wellness_text="Feeling more tired than usual after work.",
+    symptoms=["Fatigue"],
     smoking=False, diabetes=False, bp_medication=False,
     use_cases=["cardiovascular"],
 )
@@ -386,6 +390,30 @@ class TestReq6PatientContext:
     def test_context_empty_when_all_none(self):
         ctx = build_patient_context(None, None, None)
         assert ctx == ""
+
+    def test_chat_escalates_on_acute_intake_symptom(self):
+        """An acute symptom reported as structured intake data (not chat text)
+        must trigger the emergency gate before any LLM call — the RF07 case."""
+        acute_intake = WellnessIntake(
+            wellness_text="",
+            symptoms=["Shortness of breath"],
+            smoking=False, diabetes=False, bp_medication=False,
+            use_cases=["cardiovascular"],
+        )
+        snap = _make_snapshot()
+        snap.intake = acute_intake
+
+        mock_client = MagicMock()
+        with patch("rag.health_chatbot.search", return_value=[]):
+            with patch("rag.health_chatbot._get_llm_client", return_value=mock_client):
+                answer, sources = answer_health_question(
+                    "Why is my LDL high?", _USER_ID, snapshot=snap,
+                )
+
+        assert "emergency" in answer.lower()
+        assert "000" in answer            # Australian emergency number present
+        assert sources == []
+        mock_client.chat.completions.create.assert_not_called()
 
     def test_context_present_in_llm_prompt(self):
         snap   = _make_snapshot()

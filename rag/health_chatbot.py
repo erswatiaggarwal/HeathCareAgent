@@ -27,6 +27,7 @@ from openai import OpenAI
 
 # search() is the full hybrid retrieval pipeline (embedding → pgvector → BM25 → RRF)
 from rag.retrieval_engine import search, SearchResult
+from clinician.emergency_gate import check_emergency
 
 
 # ── Emergency detection ───────────────────────────────────────────────────────
@@ -64,6 +65,28 @@ def is_emergency(query: str) -> bool:
     """Return True if the query contains an emergency phrase."""
     q = query.lower()
     return any(phrase in q for phrase in _EMERGENCY_PHRASES)
+
+
+def _snapshot_value(snapshot, key: str) -> float | None:
+    """Latest measured value for a marker from the snapshot, or None.
+
+    Returns None for anything non-numeric so the emergency gate only ever
+    compares real measurements.
+    """
+    if snapshot is None:
+        return None
+    value = None
+    try:
+        lv = snapshot.lab_values.get(key)
+        if lv is not None:
+            value = lv.normalised_value
+        else:
+            kpi = snapshot.wearable.get(key)
+            if kpi:
+                value = kpi.get("avg")
+    except (AttributeError, TypeError):
+        return None
+    return value if isinstance(value, (int, float)) else None
 
 
 # ── Patient context builder ───────────────────────────────────────────────────
@@ -165,9 +188,23 @@ def answer_health_question(
     Returns:
         (answer_text, source_list)  — source_list is [] on emergency or fallback.
     """
-    # Step 1: Emergency detection — always before LLM
+    # Step 1: Emergency detection — always before LLM.
+    # Two gates, either can fire, neither can be suppressed by the model:
+    #   a) legacy text check on the chat message
+    #   b) value-and-symptom gate on the patient's measured data (crisis BP,
+    #      structured intake symptoms) plus the chat text with the fuller
+    #      warning-sign list
     if is_emergency(query):
         return (_EMERGENCY_RESPONSE, [])
+
+    gate = check_emergency(
+        systolic=_snapshot_value(snapshot, "systolic_bp"),
+        diastolic=_snapshot_value(snapshot, "diastolic_bp"),
+        symptoms=snapshot.intake.symptoms if snapshot is not None and snapshot.intake else None,
+        chat_text=query,
+    )
+    if gate.is_emergency:
+        return (gate.message, [])
 
     # Step 2: RAG retrieval
     sources = search(query, user_id)
